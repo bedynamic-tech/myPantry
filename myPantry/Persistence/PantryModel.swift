@@ -37,6 +37,7 @@ enum PantryModel {
             attribute("remindAtStores", .boolean, default: true),
             photo,
             attribute("expiresAt", .date),
+            attribute("nutritionJSON", .string),
             attribute("createdAt", .date),
             attribute("updatedAt", .date),
         ]

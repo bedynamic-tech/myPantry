@@ -29,6 +29,12 @@ struct ItemEditorView: View {
     @State private var barcode = ""
     @State private var notes = ""
     @State private var hasExpiration = false
+    @State private var nutrition: NutritionFacts?
+    @State private var showLabelCamera = false
+    @State private var showLabelLibrary = false
+    @State private var labelPhoto: PhotosPickerItem?
+    @State private var isReadingLabel = false
+    @State private var nutritionDraft: NutritionDraft?
     @State private var expiresAt = Calendar.current.date(byAdding: .month, value: 1, to: .now) ?? .now
     @State private var photoData: Data?
     @State private var didLoad = false
@@ -150,6 +156,8 @@ struct ItemEditorView: View {
                 Text("Product details come from Open Food Facts, a free community database.")
             }
 
+            nutritionSection
+
             Section("Notes") {
                 TextField("Optional", text: $notes, axis: .vertical)
             }
@@ -179,6 +187,22 @@ struct ItemEditorView: View {
         }
         .confirmationDialog("Remove \(name.isEmpty ? "this item" : name) from your pantry?", isPresented: $confirmDelete, titleVisibility: .visible) {
             Button("Remove Item", role: .destructive, action: deleteItem)
+        }
+        .sheet(isPresented: $showLabelCamera) {
+            DocumentCameraView { images in Task { await readLabel(images) } }
+                .ignoresSafeArea()
+        }
+        .photosPicker(isPresented: $showLabelLibrary, selection: $labelPhoto, matching: .images)
+        .onChange(of: labelPhoto) { _, item in
+            Task {
+                guard let data = try? await item?.loadTransferable(type: Data.self),
+                      let image = UIImage(data: data) else { return }
+                labelPhoto = nil
+                await readLabel([image])
+            }
+        }
+        .sheet(item: $nutritionDraft) { draft in
+            NutritionFactsEditor(facts: draft.facts) { nutrition = $0.isEmpty ? nil : $0 }
         }
         .photosPicker(isPresented: $showLibrary, selection: $photoItem, matching: .images)
         .sheet(isPresented: $showCamera) {
@@ -251,6 +275,7 @@ struct ItemEditorView: View {
             barcode = item.barcode ?? ""
             notes = item.notes
             photoData = item.photoData
+            nutrition = item.nutrition
             if let date = item.expiresAt {
                 hasExpiration = true
                 expiresAt = date
@@ -301,6 +326,65 @@ struct ItemEditorView: View {
         ExpirationReminder.cancel(for: item)
         context.delete(item)
         try? context.save()
+    }
+
+    @ViewBuilder
+    private var nutritionSection: some View {
+        Section {
+            if let nutrition {
+                if let serving = nutrition.servingSize {
+                    LabeledContent("Serving Size", value: serving)
+                }
+                ForEach(NutritionFacts.fields, id: \.label) { field in
+                    if let value = nutrition[keyPath: field.keyPath] {
+                        LabeledContent(field.label, value: NutritionFacts.format(value, unit: field.unit))
+                    }
+                }
+                Button("Edit Nutrition") { nutritionDraft = NutritionDraft(facts: nutrition) }
+            }
+            if isReadingLabel {
+                HStack { ProgressView(); Text("Reading label...").foregroundStyle(.secondary) }
+            }
+            Menu {
+                if DocumentCameraView.isSupported {
+                    Button { showLabelCamera = true } label: {
+                        Label("Scan Label", systemImage: "doc.viewfinder")
+                    }
+                }
+                Button { showLabelLibrary = true } label: {
+                    Label("Choose Photo", systemImage: "photo.on.rectangle")
+                }
+                Button { nutritionDraft = NutritionDraft(facts: nutrition ?? NutritionFacts()) } label: {
+                    Label("Enter Manually", systemImage: "square.and.pencil")
+                }
+                if nutrition != nil {
+                    Button(role: .destructive) { nutrition = nil } label: {
+                        Label("Remove Nutrition", systemImage: "trash")
+                    }
+                }
+            } label: {
+                Label(nutrition == nil ? "Add Nutrition Facts" : "Rescan Label", systemImage: "doc.text.viewfinder")
+            }
+            .disabled(isReadingLabel)
+        } header: {
+            Text("Nutrition")
+        } footer: {
+            if nutrition == nil {
+                Text("Scan the Nutrition Facts label and myPantry fills in the numbers. You can check them before saving.")
+            }
+        }
+    }
+
+    /// Reads label photos and opens the review screen with what was found.
+    private func readLabel(_ images: [UIImage]) async {
+        isReadingLabel = true
+        let text = await LabelTextReader.text(in: images)
+        isReadingLabel = false
+        var facts = NutritionFacts.parse(text)
+        if facts.isEmpty, let nutrition { facts = nutrition }
+        // Give the camera sheet a moment to close before opening the review sheet.
+        try? await Task.sleep(for: .milliseconds(400))
+        nutritionDraft = NutritionDraft(facts: facts)
     }
 
     /// Fills empty fields from a product. Never overwrites what the user typed.
@@ -355,12 +439,18 @@ struct ItemEditorView: View {
             savedItem = item
         }
         savedItem?.expiresAt = hasExpiration ? expiresAt : nil
+        savedItem?.nutrition = nutrition
         try? context.save()
         if let savedItem {
             Task { await ExpirationReminder.update(for: savedItem) }
         }
         if let onFinish { onFinish() } else { dismiss() }
     }
+}
+
+struct NutritionDraft: Identifiable {
+    let id = UUID()
+    var facts: NutritionFacts
 }
 
 /// Choose which saved stores an item reminds at. No selection means any store.

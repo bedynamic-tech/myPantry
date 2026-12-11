@@ -219,6 +219,57 @@ struct ExpirationTests {
     }
 }
 
+struct NutritionParsingTests {
+    @Test func readsTypicalLabel() {
+        let text = """
+        Nutrition Facts
+        8 servings per container
+        Serving size 2/3 cup (55g)
+        Amount per serving
+        Calories
+        230
+        % Daily Value*
+        Total Fat 8g 10%
+        Saturated Fat 1g 5%
+        Trans Fat 0g
+        Cholesterol 0mg 0%
+        Sodium 160mg 7%
+        Total Carbohydrate 37g 13%
+        Dietary Fiber 4g 14%
+        Total Sugars 12g
+        Includes 10g Added Sugars 20%
+        Protein 3g
+        """
+        let facts = NutritionFacts.parse(text)
+        #expect(facts.servingsPerContainer == 8)
+        #expect(facts.servingSize == "2/3 cup (55g)")
+        #expect(facts.calories == 230)
+        #expect(facts.totalFat == 8)
+        #expect(facts.saturatedFat == 1)
+        #expect(facts.transFat == 0)
+        #expect(facts.cholesterol == 0)
+        #expect(facts.sodium == 160)
+        #expect(facts.totalCarbohydrate == 37)
+        #expect(facts.dietaryFiber == 4)
+        #expect(facts.totalSugars == 12)
+        #expect(facts.addedSugars == 10)
+        #expect(facts.protein == 3)
+    }
+
+    @Test func emptyWhenNoLabel() {
+        #expect(NutritionFacts.parse("Hello world").isEmpty)
+    }
+
+    @MainActor @Test func storesOnItem() {
+        let persistence = PersistenceController(inMemory: true)
+        let item = PantryItem(context: persistence.viewContext, name: "Granola")
+        item.nutrition = NutritionFacts(calories: 230, protein: 3)
+        #expect(item.nutrition?.calories == 230)
+        item.nutrition = NutritionFacts()
+        #expect(item.nutritionJSON == nil)
+    }
+}
+
 struct StoreReminderTests {
     @Test func noReminderWhenNothingIsLow() {
         #expect(StoreReminder.content(storeName: "Kroger", itemNames: []) == nil)
