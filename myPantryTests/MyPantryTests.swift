@@ -18,6 +18,12 @@ struct QuantityLevelTests {
         #expect(QuantityLevel.empty.isLow(threshold: .empty))
     }
 
+    @Test func stepsDown() {
+        #expect(QuantityLevel.full.lower == .threeQuarters)
+        #expect(QuantityLevel.quarter.lower == .empty)
+        #expect(QuantityLevel.empty.lower == .empty)
+    }
+
     @Test func fractionsDescend() {
         let fractions = QuantityLevel.allCases.map(\.fraction)
         #expect(fractions == fractions.sorted(by: >))

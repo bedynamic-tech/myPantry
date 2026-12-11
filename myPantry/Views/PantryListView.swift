@@ -33,12 +33,26 @@ struct PantryListView: View {
                             NavigationLink(value: item) {
                                 PantryItemRow(item: item)
                             }
+                            .swipeActions(edge: .leading, allowsFullSwipe: true) {
+                                Button { item.quantity = item.quantity.lower } label: {
+                                    Label("Used Some", systemImage: "minus.circle")
+                                }
+                                .tint(.orange)
+                                .disabled(item.quantity == .empty)
+                                Button { item.quantity = .full } label: {
+                                    Label("Restock", systemImage: "arrow.counterclockwise.circle")
+                                }
+                                .tint(.green)
+                            }
+                            .contextMenu {
+                                QuantityMenuItems(item: item)
+                            }
                         }
                         .onDelete { offsets in delete(offsets, in: category) }
                     }
                 }
             }
-            .navigationTitle("Pantry")
+            .navigationTitle("myPantry")
             .navigationDestination(for: PantryItem.self) { item in
                 ItemEditorView(mode: .edit(item))
             }
@@ -133,17 +147,51 @@ struct PantryItemRow: View {
                 .frame(width: 44, height: 44)
             Text(item.name)
             Spacer()
-            switch display {
-            case .level:
-                QuantityGauge(level: item.quantity, isLow: item.isRunningLow)
-                    .frame(width: 14, height: 32)
-            case .fraction:
-                Text(item.quantity.label)
-                    .font(.subheadline.monospacedDigit())
-                    .foregroundStyle(item.isRunningLow ? .orange : .secondary)
+            // Tapping the amount opens a level picker without leaving the list.
+            Menu {
+                QuantityMenuItems(item: item)
+            } label: {
+                amount
+                    .frame(minWidth: 44, minHeight: 44)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.borderless)
+            .accessibilityLabel("\(item.name), \(item.quantity.label) left")
+            .accessibilityHint("Change how much is left")
+        }
+    }
+
+    @ViewBuilder
+    private var amount: some View {
+        switch display {
+        case .level:
+            QuantityGauge(level: item.quantity, isLow: item.isRunningLow)
+        case .fraction:
+            Text(item.quantity.label)
+                .font(.subheadline.monospacedDigit())
+                .foregroundStyle(item.isRunningLow ? Color.orange : Color.secondary)
+        }
+    }
+}
+
+/// The five levels as menu buttons, with the current one checked.
+struct QuantityMenuItems: View {
+    let item: PantryItem
+
+    var body: some View {
+        Section("How much is left?") {
+            ForEach(QuantityLevel.allCases) { level in
+                Button {
+                    item.quantity = level
+                } label: {
+                    if level == item.quantity {
+                        Label(level.label, systemImage: "checkmark")
+                    } else {
+                        Text(level.label)
+                    }
+                }
             }
         }
-        .accessibilityElement(children: .combine)
     }
 }
 
@@ -171,20 +219,19 @@ struct ItemThumbnail: View {
     }
 }
 
-/// A small vertical "jar" showing how full an item is.
+/// How full an item is, using the system capacity gauge.
 struct QuantityGauge: View {
     let level: QuantityLevel
     var isLow: Bool
 
     var body: some View {
-        GeometryReader { geo in
-            ZStack(alignment: .bottom) {
-                Capsule().stroke(.secondary.opacity(0.5), lineWidth: 1)
-                Capsule()
-                    .fill(isLow ? Color.orange : Color.accentColor)
-                    .frame(height: geo.size.height * level.fraction)
-            }
+        Gauge(value: level.fraction) {
+            Text("Quantity")
         }
+        .gaugeStyle(.accessoryCircularCapacity)
+        .tint(isLow ? .orange : .accentColor)
+        .scaleEffect(0.6)
+        .frame(width: 36, height: 36)
         .accessibilityLabel("Quantity \(level.label)")
     }
 }

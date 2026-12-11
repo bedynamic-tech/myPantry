@@ -31,6 +31,13 @@ enum QuantityLevel: String, CaseIterable, Identifiable, Codable, Sendable {
         }
     }
 
+    /// One step less, such as Full to 3/4. Empty stays empty.
+    var lower: QuantityLevel {
+        let all = Self.allCases
+        let index = all.firstIndex(of: self)!
+        return all[min(index + 1, all.count - 1)]
+    }
+
     /// Levels that make sense as an item's "low" point.
     static let lowThresholdChoices: [QuantityLevel] = [.threeQuarters, .half, .quarter, .empty]
 
