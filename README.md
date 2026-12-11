@@ -1,10 +1,10 @@
-# Pantry
+# myPantry
 
 An iOS app for cataloging what is in your pantry, so you can check from the store aisle whether you already have something before you buy another one.
 
 ## The problem
 
-It is easy to come home with a third jar of cumin or a fourth box of spaghetti because you could not remember what was on the shelf. Pantry keeps a quick, photo-backed list of your dry goods, spices, noodles and other shelf-stable items, along with roughly how much of each is left.
+It is easy to come home with a third jar of cumin or a fourth box of spaghetti because you could not remember what was on the shelf. myPantry keeps a quick, photo-backed list of your dry goods, spices, noodles and other shelf-stable items, along with roughly how much of each is left.
 
 ## Features (v0.1)
 
@@ -27,15 +27,15 @@ It is easy to come home with a third jar of cumin or a fourth box of spaghetti b
 ```bash
 brew install xcodegen
 xcodegen generate
-open PantryApp.xcodeproj
+open myPantry.xcodeproj
 ```
 
-The generated `PantryApp.xcodeproj` is committed so the project opens without XcodeGen, but `project.yml` is the source of truth. After editing `project.yml` or adding files, run `xcodegen generate` again.
+The generated `myPantry.xcodeproj` is committed so the project opens without XcodeGen, but `project.yml` is the source of truth. After editing `project.yml` or adding files, run `xcodegen generate` again.
 
 Run the tests from the command line:
 
 ```bash
-xcodebuild test -project PantryApp.xcodeproj -scheme PantryApp -destination 'platform=iOS Simulator,name=iPhone Duo'
+xcodebuild test -project myPantry.xcodeproj -scheme myPantry -destination 'platform=iOS Simulator,name=iPhone Duo'
 ```
 
 The live barcode scanner needs a physical iPhone. In the simulator, the scan screen falls back to typing the barcode in by hand, which still runs the product lookup.
@@ -43,12 +43,12 @@ The live barcode scanner needs a physical iPhone. In the simulator, the scan scr
 ## Project layout
 
 ```
-PantryApp/
+myPantry/
   Models/      PantryItem (SwiftData), QuantityLevel, ItemCategory
   Views/       Pantry list, item editor, quantity picker
   Scanning/    Barcode scanner, camera picker, Open Food Facts lookup
   Resources/   Asset catalog
-PantryAppTests/  Unit tests
+myPantryTests/  Unit tests
 ```
 
 ## Product lookup

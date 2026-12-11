@@ -2,7 +2,7 @@ import SwiftUI
 import SwiftData
 
 @main
-struct PantryApp: App {
+struct MyPantryApp: App {
     var body: some Scene {
         WindowGroup {
             PantryListView()

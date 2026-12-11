@@ -1,7 +1,7 @@
 import Testing
 import Foundation
 import SwiftData
-@testable import PantryApp
+@testable import myPantry
 
 struct QuantityLevelTests {
     @Test func lowLevels() {

@@ -16,10 +16,10 @@
             buildForAnalyzing = "YES">
             <BuildableReference
                BuildableIdentifier = "primary"
-               BlueprintIdentifier = "8620BE1B570DEDFCB1FA14E2"
-               BuildableName = "PantryApp.app"
-               BlueprintName = "PantryApp"
-               ReferencedContainer = "container:PantryApp.xcodeproj">
+               BlueprintIdentifier = "8D3C98E999EF51835299FA8A"
+               BuildableName = "myPantry.app"
+               BlueprintName = "myPantry"
+               ReferencedContainer = "container:myPantry.xcodeproj">
             </BuildableReference>
          </BuildActionEntry>
       </BuildActionEntries>
@@ -33,10 +33,10 @@
       <MacroExpansion>
          <BuildableReference
             BuildableIdentifier = "primary"
-            BlueprintIdentifier = "8620BE1B570DEDFCB1FA14E2"
-            BuildableName = "PantryApp.app"
-            BlueprintName = "PantryApp"
-            ReferencedContainer = "container:PantryApp.xcodeproj">
+            BlueprintIdentifier = "8D3C98E999EF51835299FA8A"
+            BuildableName = "myPantry.app"
+            BlueprintName = "myPantry"
+            ReferencedContainer = "container:myPantry.xcodeproj">
          </BuildableReference>
       </MacroExpansion>
       <Testables>
@@ -45,10 +45,10 @@
             parallelizable = "NO">
             <BuildableReference
                BuildableIdentifier = "primary"
-               BlueprintIdentifier = "22E627C593B660C3DA246B0E"
-               BuildableName = "PantryAppTests.xctest"
-               BlueprintName = "PantryAppTests"
-               ReferencedContainer = "container:PantryApp.xcodeproj">
+               BlueprintIdentifier = "0F8A55203D897F26DCB713FF"
+               BuildableName = "myPantryTests.xctest"
+               BlueprintName = "myPantryTests"
+               ReferencedContainer = "container:myPantry.xcodeproj">
             </BuildableReference>
          </TestableReference>
       </Testables>
@@ -69,10 +69,10 @@
          runnableDebuggingMode = "0">
          <BuildableReference
             BuildableIdentifier = "primary"
-            BlueprintIdentifier = "8620BE1B570DEDFCB1FA14E2"
-            BuildableName = "PantryApp.app"
-            BlueprintName = "PantryApp"
-            ReferencedContainer = "container:PantryApp.xcodeproj">
+            BlueprintIdentifier = "8D3C98E999EF51835299FA8A"
+            BuildableName = "myPantry.app"
+            BlueprintName = "myPantry"
+            ReferencedContainer = "container:myPantry.xcodeproj">
          </BuildableReference>
       </BuildableProductRunnable>
    </LaunchAction>
@@ -86,10 +86,10 @@
          runnableDebuggingMode = "0">
          <BuildableReference
             BuildableIdentifier = "primary"
-            BlueprintIdentifier = "8620BE1B570DEDFCB1FA14E2"
-            BuildableName = "PantryApp.app"
-            BlueprintName = "PantryApp"
-            ReferencedContainer = "container:PantryApp.xcodeproj">
+            BlueprintIdentifier = "8D3C98E999EF51835299FA8A"
+            BuildableName = "myPantry.app"
+            BlueprintName = "myPantry"
+            ReferencedContainer = "container:myPantry.xcodeproj">
          </BuildableReference>
       </BuildableProductRunnable>
    </ProfileAction>

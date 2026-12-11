@@ -28,7 +28,7 @@ struct OpenFoodFactsLookup: ProductLookup {
     var session: URLSession = .shared
     var baseURL = URL(string: "https://world.openfoodfacts.org")!
 
-    static let userAgent = "Pantry-iOS/0.1 (personal pantry tracker)"
+    static let userAgent = "myPantry-iOS/0.1 (personal pantry tracker)"
 
     func lookup(barcode: String) async throws -> ProductInfo? {
         let code = barcode.filter(\.isNumber)
