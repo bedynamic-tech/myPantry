@@ -62,6 +62,26 @@ struct ItemsToBuyTests {
 
         #expect(PantryItem.itemsToBuy(in: context).map(\.name) == ["Flour", "Rice"])
     }
+
+    @Test func filtersByAssignedStore() throws {
+        let container = try ModelContainer(
+            for: PantryItem.self, GroceryStore.self,
+            configurations: ModelConfiguration(isStoredInMemoryOnly: true)
+        )
+        let context = container.mainContext
+        let kroger = GroceryStore(name: "Kroger", address: "", coordinate: .init(latitude: 0, longitude: 0))
+        let costco = GroceryStore(name: "Costco", address: "", coordinate: .init(latitude: 1, longitude: 1))
+        context.insert(kroger)
+        context.insert(costco)
+        let rice = PantryItem(name: "Rice", quantity: .empty)
+        let cumin = PantryItem(name: "Cumin", quantity: .empty)
+        context.insert(rice)
+        context.insert(cumin)
+        rice.stores = [costco]
+
+        #expect(PantryItem.itemsToBuy(at: kroger, in: context).map(\.name) == ["Cumin"])
+        #expect(PantryItem.itemsToBuy(at: costco, in: context).map(\.name) == ["Cumin", "Rice"])
+    }
 }
 
 struct StoreReminderTests {

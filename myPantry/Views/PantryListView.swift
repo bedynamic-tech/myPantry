@@ -146,7 +146,9 @@ struct PantryItemRow: View {
             ItemThumbnail(photoData: item.photoData, category: item.category)
                 .frame(width: 44, height: 44)
             Text(item.name)
-            Spacer()
+                .lineLimit(2)
+                .truncationMode(.tail)
+            Spacer(minLength: 8)
             // Tapping the amount opens a level picker without leaving the list.
             Menu {
                 QuantityMenuItems(item: item)

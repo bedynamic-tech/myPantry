@@ -20,6 +20,8 @@ struct ItemEditorView: View {
     @State private var quantity: QuantityLevel = .full
     @State private var lowThreshold: QuantityLevel = .quarter
     @State private var remindAtStores = true
+    @State private var selectedStoreIDs: Set<PersistentIdentifier> = []
+    @Query(sort: \GroceryStore.name) private var allStores: [GroceryStore]
     @State private var barcode = ""
     @State private var notes = ""
     @State private var photoData: Data?
@@ -81,6 +83,13 @@ struct ItemEditorView: View {
                     ForEach(QuantityLevel.lowThresholdChoices) { Text($0.label).tag($0) }
                 }
                 Toggle("Remind me at stores", isOn: $remindAtStores)
+                if remindAtStores && !allStores.isEmpty {
+                    NavigationLink {
+                        ItemStoresPicker(stores: allStores, selection: $selectedStoreIDs)
+                    } label: {
+                        LabeledContent("Stores", value: storeSummary)
+                    }
+                }
             } header: {
                 Text("Running Low")
             } footer: {
@@ -200,6 +209,7 @@ struct ItemEditorView: View {
             quantity = item.quantity
             lowThreshold = item.lowThreshold
             remindAtStores = item.remindAtStores
+            selectedStoreIDs = Set(item.stores.map(\.persistentModelID))
             barcode = item.barcode ?? ""
             notes = item.notes
             photoData = item.photoData
@@ -228,6 +238,19 @@ struct ItemEditorView: View {
         }
     }
 
+    private var chosenStores: [GroceryStore] {
+        allStores.filter { selectedStoreIDs.contains($0.persistentModelID) }
+    }
+
+    private var storeSummary: String {
+        let names = chosenStores.map(\.name)
+        switch names.count {
+        case 0: return "Any Store"
+        case 1: return names[0]
+        default: return "\(names.count) Stores"
+        }
+    }
+
     private func deleteItem() {
         guard case .edit(let item) = mode else { return }
         dismiss()
@@ -251,6 +274,7 @@ struct ItemEditorView: View {
                 remindAtStores: remindAtStores
             )
             context.insert(item)
+            item.stores = chosenStores
         case .edit(let item):
             item.name = trimmedName
             item.category = category
@@ -260,9 +284,62 @@ struct ItemEditorView: View {
             item.photoData = photoData
             item.lowThreshold = lowThreshold
             item.remindAtStores = remindAtStores
+            item.stores = chosenStores
             item.updatedAt = .now
         }
         dismiss()
+    }
+}
+
+/// Choose which saved stores an item reminds at. No selection means any store.
+struct ItemStoresPicker: View {
+    let stores: [GroceryStore]
+    @Binding var selection: Set<PersistentIdentifier>
+
+    var body: some View {
+        List {
+            Section {
+                Button {
+                    selection.removeAll()
+                } label: {
+                    checkRow("Any Store", isOn: selection.isEmpty)
+                }
+            } footer: {
+                Text("Reminds you at every saved store.")
+            }
+            Section {
+                ForEach(stores) { store in
+                    Button {
+                        let id = store.persistentModelID
+                        if selection.contains(id) { selection.remove(id) } else { selection.insert(id) }
+                    } label: {
+                        checkRow(store.name, subtitle: store.address, isOn: selection.contains(store.persistentModelID))
+                    }
+                }
+            } header: {
+                Text("Only These Stores")
+            } footer: {
+                Text("Reminds you only when you arrive at the stores you pick.")
+            }
+        }
+        .navigationTitle("Stores")
+        .navigationBarTitleDisplayMode(.inline)
+    }
+
+    private func checkRow(_ title: String, subtitle: String = "", isOn: Bool) -> some View {
+        HStack {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(title).foregroundStyle(.primary)
+                if !subtitle.isEmpty {
+                    Text(subtitle).font(.caption).foregroundStyle(.secondary).lineLimit(1)
+                }
+            }
+            Spacer()
+            if isOn {
+                Image(systemName: "checkmark").foregroundStyle(.tint)
+            }
+        }
+        .contentShape(Rectangle())
     }
 }
 

@@ -16,6 +16,10 @@ final class PantryItem {
     /// Include this item in arrival reminders at saved stores when it is low.
     var remindAtStores: Bool = true
 
+    /// Stores this item should be bought at. Empty means any saved store.
+    @Relationship(inverse: \GroceryStore.items)
+    var stores: [GroceryStore] = []
+
     /// JPEG data for the item's photo. Stored outside the database file to keep it small.
     @Attribute(.externalStorage)
     var photoData: Data?
@@ -69,12 +73,20 @@ final class PantryItem {
 
 extension PantryItem {
     /// Items that are low and opted in to store reminders, sorted by name.
-    static func itemsToBuy(in context: ModelContext) -> [PantryItem] {
+    /// With a store, only items assigned to it (or to any store) are included.
+    static func itemsToBuy(at store: GroceryStore? = nil, in context: ModelContext) -> [PantryItem] {
         let descriptor = FetchDescriptor<PantryItem>(
             predicate: #Predicate { $0.remindAtStores },
             sortBy: [SortDescriptor(\.name)]
         )
-        return ((try? context.fetch(descriptor)) ?? []).filter(\.isRunningLow)
+        return ((try? context.fetch(descriptor)) ?? []).filter { item in
+            item.isRunningLow && (store == nil || item.isBought(at: store!))
+        }
+    }
+
+    /// True when this item has no specific stores, or includes `store`.
+    func isBought(at store: GroceryStore) -> Bool {
+        stores.isEmpty || stores.contains { $0.persistentModelID == store.persistentModelID }
     }
 
     /// Finds the item with a matching barcode, if one has been saved.

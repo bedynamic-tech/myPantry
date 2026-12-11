@@ -14,7 +14,7 @@ It is easy to come home with a third jar of cumin or a fourth box of spaghetti b
 - **Photos.** Take a picture with the camera or pick one from your library. Photos are resized and stored outside the main database.
 - **One-tap quantity.** Full, 3/4, 1/2, 1/4 or Empty.
 - **Custom low level per item.** Each item has its own "Low at" level (3/4, 1/2, 1/4 or Empty, default 1/4). Rice might be low at 1/2 while a spice you rarely use is only low when empty.
-- **Store arrival reminders.** Save the stores you shop at (searched with Apple Maps). When you arrive at one, myPantry sends a notification listing items that are low or empty. It uses `CLMonitor` geofences, so it works with the app closed, but it needs location access set to "Always". Stores live under Settings. Each item can opt out with "Remind me at stores", reminders are limited to one per store every 2 hours, and the Stores screen has a test button.
+- **Store arrival reminders.** Save the stores you shop at (searched with Apple Maps). When you arrive at one, myPantry sends a notification listing items that are low or empty. It uses `CLMonitor` geofences, so it works with the app closed, but it needs location access set to "Always". Stores live under Settings. Each item can opt out with "Remind me at stores" or be limited to specific stores (default: any store), reminders are limited to one per store every 2 hours, and the Stores screen has a test button.
 - **Settings.** Choose whether list rows show a level gauge or the fraction left (3/4, 1/2, and so on).
 - **Search and filter.** The search field is phrased as "Do I have...?", and the exclamation point toolbar toggle shows only items that are running low.
 

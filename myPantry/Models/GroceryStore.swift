@@ -16,6 +16,8 @@ final class GroceryStore {
     var lastRemindedAt: Date?
     /// Stable identifier used for location monitoring.
     var monitorID: String
+    /// Items assigned to this store specifically.
+    var items: [PantryItem] = []
 
     init(name: String, address: String, coordinate: CLLocationCoordinate2D, radius: Double = 150, remindersEnabled: Bool = true) {
         self.name = name
