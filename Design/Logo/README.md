@@ -8,7 +8,7 @@ Layers for building the app icon in Icon Composer. Every file is a 1024x1024 can
 | `01-basket-back` | Dark inside of the basket, seen above the rim |
 | `02-pasta-box` | Blue pasta box |
 | `03-spice-jar` | Yellow jar with purple lid |
-| `04-carrots` | Three carrots with leafy tops |
+| `04-carrots` | One carrot with a leafy top |
 | `05-basket-front` | Woven basket body and rim |
 
 The shapes are flat with soft gradients and no baked-in shadows or gloss, so Icon Composer's Liquid Glass effects can do that work. `preview.png` is a flattened mockup clipped to a rounded square, and `artwork-flat` is the same art without the clip.

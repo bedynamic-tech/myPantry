@@ -52,7 +52,7 @@ def carrot(cx, top, angle, length=360, width=96):
     return f'<g transform="rotate({angle} {cx} {top+length/2})">{leaves}{body}</g>'
 
 layers["04-carrots"] = (
-    carrot(430, 300, -16) + carrot(525, 240, 2) + carrot(612, 320, 16, length=320, width=86),
+    carrot(520, 230, 6, length=380, width=112),
     lg("carrot", "#FF9A2E", "#FF6A00") + lg("leafA", "#5FD86F", "#2FB24A") + lg("leafB", "#4CCB5D", "#249A3C"))
 
 # Basket front: woven body and rim
