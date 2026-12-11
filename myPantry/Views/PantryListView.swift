@@ -53,6 +53,7 @@ struct PantryListView: View {
                 }
             }
             .navigationTitle("myPantry")
+            .navigationBarTitleDisplayMode(.inline)
             .navigationDestination(for: PantryItem.self) { item in
                 ItemEditorView(mode: .edit(item))
             }
