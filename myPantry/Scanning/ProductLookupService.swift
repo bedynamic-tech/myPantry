@@ -8,6 +8,8 @@ struct ProductInfo: Hashable, Sendable {
     var size: String?
     var imageURL: URL?
     var suggestedCategory: ItemCategory
+    /// Nutrition from Open Food Facts, when the product has it. Search results leave this out.
+    var nutrition: NutritionFacts? = nil
 
     /// Name shown in the pantry, such as "Barilla Spaghetti".
     var displayName: String {
@@ -43,7 +45,7 @@ struct OpenFoodFactsLookup: ProductLookup {
             resolvingAgainstBaseURL: false
         )!
         components.queryItems = [
-            URLQueryItem(name: "fields", value: "product_name,brands,quantity,image_front_url,image_url,categories_tags")
+            URLQueryItem(name: "fields", value: "product_name,brands,quantity,image_front_url,image_url,categories_tags,serving_size,nutriments")
         ]
 
         var request = URLRequest(url: components.url!)
@@ -122,8 +124,38 @@ struct OpenFoodFactsLookup: ProductLookup {
             brand: brand,
             size: product.quantity,
             imageURL: image.flatMap(URL.init(string:)),
-            suggestedCategory: category(from: product.categories_tags ?? [])
+            suggestedCategory: category(from: product.categories_tags ?? []),
+            nutrition: nutrition(from: product.nutriments, servingSize: product.serving_size)
         )
+    }
+
+    /// Converts Open Food Facts nutriments into label values. Uses per-serving numbers when the
+    /// product has them, otherwise per 100 g. Open Food Facts stores sodium and cholesterol in grams.
+    static func nutrition(from nutriments: [String: FlexibleNumber]?, servingSize: String?) -> NutritionFacts? {
+        guard let nutriments else { return nil }
+        let perServing = nutriments["energy-kcal_serving"] != nil || nutriments["proteins_serving"] != nil
+        let suffix = perServing ? "_serving" : "_100g"
+        func value(_ key: String, scale: Double = 1) -> Double? {
+            guard let number = nutriments[key + suffix]?.value else { return nil }
+            return (number * scale * 10).rounded() / 10
+        }
+        var facts = NutritionFacts()
+        facts.servingSize = perServing ? servingSize?.trimmingCharacters(in: .whitespaces) : "100 g"
+        facts.calories = value("energy-kcal").map { $0.rounded() }
+        facts.totalFat = value("fat")
+        facts.saturatedFat = value("saturated-fat")
+        facts.transFat = value("trans-fat")
+        facts.cholesterol = value("cholesterol", scale: 1000).map { $0.rounded() }
+        facts.sodium = value("sodium", scale: 1000).map { $0.rounded() }
+        facts.totalCarbohydrate = value("carbohydrates")
+        facts.dietaryFiber = value("fiber")
+        facts.totalSugars = value("sugars")
+        facts.addedSugars = value("added-sugars")
+        facts.protein = value("proteins")
+        // A serving size alone isn't worth saving.
+        var numbersOnly = facts
+        numbersOnly.servingSize = nil
+        return numbersOnly.isEmpty ? nil : facts
     }
 
     /// Maps Open Food Facts category tags (like "en:spices") onto our categories.
@@ -172,6 +204,20 @@ struct OpenFoodFactsLookup: ProductLookup {
         var image_front_url: String?
         var image_url: String?
         var categories_tags: [String]?
+        var serving_size: String?
+        var nutriments: [String: FlexibleNumber]?
+    }
+}
+
+/// Open Food Facts mixes numbers, numeric strings and plain strings in `nutriments`.
+struct FlexibleNumber: Decodable, Sendable {
+    var value: Double?
+    init(_ value: Double?) { self.value = value }
+    init(from decoder: Decoder) throws {
+        let container = try decoder.singleValueContainer()
+        if let number = try? container.decode(Double.self) { value = number }
+        else if let text = try? container.decode(String.self) { value = Double(text) }
+        else { value = nil }
     }
 }
 

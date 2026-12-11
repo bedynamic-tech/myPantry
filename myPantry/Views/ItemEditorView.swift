@@ -35,6 +35,7 @@ struct ItemEditorView: View {
     @State private var labelPhoto: PhotosPickerItem?
     @State private var isReadingLabel = false
     @State private var nutritionDraft: NutritionDraft?
+    @State private var nutritionMessage: String?
     @State private var expiresAt = Calendar.current.date(byAdding: .month, value: 1, to: .now) ?? .now
     @State private var photoData: Data?
     @State private var didLoad = false
@@ -258,7 +259,9 @@ struct ItemEditorView: View {
                 barcode = scanned ?? product.barcode
                 apply(product)
                 if !product.barcode.isEmpty { lookupState = .found(product.displayName) }
-                await loadPhoto(from: product)
+                async let photo: Void = loadPhoto(from: product)
+                await fetchNutritionIfMissing(barcode: product.barcode)
+                await photo
             } else if let scanned, !scanned.isEmpty {
                 barcode = scanned
                 await lookUp(scanned)
@@ -343,9 +346,17 @@ struct ItemEditorView: View {
                 Button("Edit Nutrition") { nutritionDraft = NutritionDraft(facts: nutrition) }
             }
             if isReadingLabel {
-                HStack { ProgressView(); Text("Reading label...").foregroundStyle(.secondary) }
+                HStack { ProgressView(); Text("Getting nutrition...").foregroundStyle(.secondary) }
+            }
+            if let nutritionMessage {
+                Text(nutritionMessage).font(.footnote).foregroundStyle(.secondary)
             }
             Menu {
+                if !barcode.trimmingCharacters(in: .whitespaces).isEmpty {
+                    Button { nutritionMessage = nil; Task { await importNutrition() } } label: {
+                        Label("Import from Open Food Facts", systemImage: "arrow.down.circle")
+                    }
+                }
                 if DocumentCameraView.isSupported {
                     Button { showLabelCamera = true } label: {
                         Label("Scan Label", systemImage: "doc.viewfinder")
@@ -370,7 +381,9 @@ struct ItemEditorView: View {
             Text("Nutrition")
         } footer: {
             if nutrition == nil {
-                Text("Scan the Nutrition Facts label and myPantry fills in the numbers. You can check them before saving.")
+                Text(barcode.isEmpty
+                     ? "Scan the Nutrition Facts label and myPantry fills in the numbers. You can check them before saving."
+                     : "Import nutrition from Open Food Facts, or scan the label if it's missing or looks wrong.")
             }
         }
     }
@@ -392,6 +405,27 @@ struct ItemEditorView: View {
         if name.isEmpty { name = product.displayName }
         if category == .other { category = product.suggestedCategory }
         if notes.isEmpty, let size = product.size { notes = size }
+        if nutrition == nil, let facts = product.nutrition { nutrition = facts }
+    }
+
+    /// Search results don't include nutrition, so fetch it by barcode when the user picks one.
+    private func fetchNutritionIfMissing(barcode code: String) async {
+        guard nutrition == nil, !code.isEmpty,
+              let product = try? await lookup.lookup(barcode: code),
+              let facts = product.nutrition, nutrition == nil else { return }
+        nutrition = facts
+    }
+
+    /// Replaces nutrition with what Open Food Facts has for this barcode.
+    private func importNutrition() async {
+        let code = barcode.trimmingCharacters(in: .whitespaces)
+        isReadingLabel = true
+        defer { isReadingLabel = false }
+        guard let product = try? await lookup.lookup(barcode: code), let facts = product.nutrition else {
+            nutritionMessage = "Open Food Facts doesn't have nutrition for this barcode. Try scanning the label."
+            return
+        }
+        nutritionDraft = NutritionDraft(facts: facts)
     }
 
     private func loadPhoto(from product: ProductInfo) async {

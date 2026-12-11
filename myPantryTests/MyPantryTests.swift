@@ -256,6 +256,31 @@ struct NutritionParsingTests {
         #expect(facts.protein == 3)
     }
 
+    @Test func importsOpenFoodFactsNutriments() throws {
+        let json = """
+        {"status":1,"product":{"product_name":"Spaghetti","serving_size":"85 g",
+         "nutriments":{"energy-kcal_serving":305,"fat_serving":1.7,"saturated-fat_serving":0.425,
+         "sodium_serving":0.0034,"carbohydrates_serving":60.3,"fiber_serving":2.55,"sugars_serving":2.98,
+         "proteins_serving":11.1,"proteins_100g":13,"nova-group":"1","fat_unit":"g"}}}
+        """
+        let product = try #require(try OpenFoodFactsLookup.parse(Data(json.utf8), barcode: "1"))
+        let facts = try #require(product.nutrition)
+        #expect(facts.servingSize == "85 g")
+        #expect(facts.calories == 305)
+        #expect(facts.totalFat == 1.7)
+        #expect(facts.saturatedFat == 0.4)
+        #expect(facts.sodium == 3)
+        #expect(facts.protein == 11.1)
+        #expect(facts.cholesterol == nil)
+    }
+
+    @Test func fallsBackToPer100g() {
+        let facts = OpenFoodFactsLookup.nutrition(from: ["proteins_100g": FlexibleNumber(13)], servingSize: "85 g")
+        #expect(facts?.servingSize == "100 g")
+        #expect(facts?.protein == 13)
+        #expect(OpenFoodFactsLookup.nutrition(from: [:], servingSize: "85 g") == nil)
+    }
+
     @Test func emptyWhenNoLabel() {
         #expect(NutritionFacts.parse("Hello world").isEmpty)
     }

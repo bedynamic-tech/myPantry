@@ -2,7 +2,7 @@ import Foundation
 
 /// The main lines of a US Nutrition Facts label. Every value is optional because labels and
 /// text recognition both vary. Stored on the item as JSON so it syncs with CloudKit.
-struct NutritionFacts: Codable, Equatable, Sendable {
+struct NutritionFacts: Codable, Hashable, Sendable {
     var servingSize: String?
     var servingsPerContainer: Double?
     var calories: Double?
