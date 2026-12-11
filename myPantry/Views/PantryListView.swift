@@ -88,7 +88,7 @@ struct PantryListView: View {
             }
             .sheet(item: $scanResult) { item in
                 AlreadyHaveItView(item: item)
-                    .presentationDetents([.medium])
+                    .presentationDetents([.medium, .large])
             }
         }
     }
@@ -242,17 +242,48 @@ struct AlreadyHaveItView: View {
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
-        VStack(spacing: 16) {
-            Label("You already have this", systemImage: "checkmark.circle.fill")
-                .font(.headline)
-                .foregroundStyle(.green)
-            ItemThumbnail(photoData: item.photoData, category: item.category)
-                .frame(width: 96, height: 96)
-            Text(item.name).font(.title3.bold())
-            QuantityPicker(selection: $item.quantity)
-            Button("Done") { dismiss() }
-                .buttonStyle(.borderedProminent)
+        NavigationStack {
+            Form {
+                Section {
+                    HStack(spacing: 14) {
+                        ItemThumbnail(photoData: item.photoData, category: item.category, cornerRadius: 10)
+                            .frame(width: 64, height: 64)
+                        VStack(alignment: .leading, spacing: 4) {
+                            Text(item.name)
+                                .font(.headline)
+                            Label(item.category.label, systemImage: item.category.symbol)
+                                .font(.subheadline)
+                                .foregroundStyle(.secondary)
+                        }
+                    }
+                    .padding(.vertical, 4)
+                } footer: {
+                    Text(item.isRunningLow
+                         ? "This is running low, so it's worth picking up."
+                         : "You don't need to buy this yet.")
+                }
+
+                Section("How much is left?") {
+                    Picker("How much is left?", selection: $item.quantity) {
+                        ForEach(QuantityLevel.allCases) { Text($0.label).tag($0) }
+                    }
+                    .pickerStyle(.inline)
+                    .labelsHidden()
+                }
+
+                Section {
+                    NavigationLink("Edit Details") {
+                        ItemEditorView(mode: .edit(item))
+                    }
+                }
+            }
+            .navigationTitle("Already in Your Pantry")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Done") { dismiss() }
+                }
+            }
         }
-        .padding()
     }
 }
