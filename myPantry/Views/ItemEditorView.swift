@@ -5,12 +5,14 @@ import PhotosUI
 /// Adds a new item or edits an existing one.
 struct ItemEditorView: View {
     enum Mode {
-        case new(barcode: String?)
+        case new(barcode: String? = nil, product: ProductInfo? = nil)
         case edit(PantryItem)
     }
 
     let mode: Mode
     var lookup: any ProductLookup = OpenFoodFactsLookup()
+    /// Set when the editor is pushed inside another flow; called after Save instead of dismissing.
+    var onFinish: (() -> Void)?
 
     @Environment(\.modelContext) private var context
     @Environment(\.dismiss) private var dismiss
@@ -19,6 +21,8 @@ struct ItemEditorView: View {
     @State private var category: ItemCategory = .other
     @State private var quantity: QuantityLevel = .full
     @State private var lowThreshold: QuantityLevel = .quarter
+    @State private var count = 1
+    @State private var usualBuy = 1
     @State private var remindAtStores = true
     @State private var selectedStoreIDs: Set<PersistentIdentifier> = []
     @Query(sort: \GroceryStore.name) private var allStores: [GroceryStore]
@@ -74,8 +78,18 @@ struct ItemEditorView: View {
                 }
             }
 
-            Section("How much is left?") {
+            Section {
                 QuantityPicker(selection: $quantity)
+                Stepper(value: $count, in: 1...99) {
+                    LabeledContent("On Hand", value: "\(count)")
+                }
+                Stepper(value: $usualBuy, in: 1...99) {
+                    LabeledContent("Usually Buy", value: "\(usualBuy)")
+                }
+            } header: {
+                Text("How much is left?")
+            } footer: {
+                Text("The level is for the one you're using. On Hand counts it plus any unopened spares. Usually Buy shows up in store reminders, like \"Creamer (2)\".")
             }
 
             Section {
@@ -136,7 +150,7 @@ struct ItemEditorView: View {
         .navigationTitle(isNew ? "New Item" : "Edit Item")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
-            if isNew {
+            if isNew && onFinish == nil {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("Cancel") { dismiss() }
                 }
@@ -198,8 +212,13 @@ struct ItemEditorView: View {
         guard !didLoad else { return }
         didLoad = true
         switch mode {
-        case .new(let scanned):
-            if let scanned, !scanned.isEmpty {
+        case .new(let scanned, let product):
+            if let product {
+                barcode = product.barcode
+                apply(product)
+                if !product.barcode.isEmpty { lookupState = .found(product.displayName) }
+                await loadPhoto(from: product)
+            } else if let scanned, !scanned.isEmpty {
                 barcode = scanned
                 await lookUp(scanned)
             }
@@ -208,6 +227,8 @@ struct ItemEditorView: View {
             category = item.category
             quantity = item.quantity
             lowThreshold = item.lowThreshold
+            count = item.count
+            usualBuy = item.usualBuy
             remindAtStores = item.remindAtStores
             selectedStoreIDs = Set(item.stores.map(\.persistentModelID))
             barcode = item.barcode ?? ""
@@ -224,15 +245,9 @@ struct ItemEditorView: View {
                 lookupState = .notFound
                 return
             }
-            if name.isEmpty { name = product.displayName }
-            if category == .other { category = product.suggestedCategory }
-            if notes.isEmpty, let size = product.size { notes = size }
+            apply(product)
             lookupState = .found(product.displayName)
-            if photoData == nil, let url = product.imageURL,
-               let data = await ImageDownloader.data(from: url),
-               let image = UIImage(data: data) {
-                photoData = image.pantryJPEGData()
-            }
+            await loadPhoto(from: product)
         } catch {
             lookupState = .failed
         }
@@ -258,6 +273,20 @@ struct ItemEditorView: View {
         try? context.save()
     }
 
+    /// Fills empty fields from a product. Never overwrites what the user typed.
+    private func apply(_ product: ProductInfo) {
+        if name.isEmpty { name = product.displayName }
+        if category == .other { category = product.suggestedCategory }
+        if notes.isEmpty, let size = product.size { notes = size }
+    }
+
+    private func loadPhoto(from product: ProductInfo) async {
+        guard photoData == nil, let url = product.imageURL,
+              let data = await ImageDownloader.data(from: url),
+              let image = UIImage(data: data) else { return }
+        photoData = image.pantryJPEGData()
+    }
+
     private func save() {
         let trimmedName = name.trimmingCharacters(in: .whitespaces)
         let trimmedBarcode = barcode.trimmingCharacters(in: .whitespaces)
@@ -273,6 +302,8 @@ struct ItemEditorView: View {
                 lowThreshold: lowThreshold,
                 remindAtStores: remindAtStores
             )
+            item.count = count
+            item.usualBuy = usualBuy
             context.insert(item)
             item.stores = chosenStores
         case .edit(let item):
@@ -283,11 +314,13 @@ struct ItemEditorView: View {
             item.notes = notes
             item.photoData = photoData
             item.lowThreshold = lowThreshold
+            item.count = count
+            item.usualBuy = usualBuy
             item.remindAtStores = remindAtStores
             item.stores = chosenStores
             item.updatedAt = .now
         }
-        dismiss()
+        if let onFinish { onFinish() } else { dismiss() }
     }
 }
 

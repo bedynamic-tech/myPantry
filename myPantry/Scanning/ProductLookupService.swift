@@ -1,7 +1,7 @@
 import Foundation
 
 /// What we learned about a barcode from an online product database.
-struct ProductInfo: Equatable, Sendable {
+struct ProductInfo: Hashable, Sendable {
     var barcode: String
     var name: String
     var brand: String?
@@ -20,6 +20,8 @@ struct ProductInfo: Equatable, Sendable {
 protocol ProductLookup: Sendable {
     /// Returns nil when the product is not in the database.
     func lookup(barcode: String) async throws -> ProductInfo?
+    /// Finds products whose name or brand matches `query`.
+    func search(_ query: String) async throws -> [ProductInfo]
 }
 
 /// Looks up barcodes in Open Food Facts (https://world.openfoodfacts.org), a free, open
@@ -27,6 +29,8 @@ protocol ProductLookup: Sendable {
 struct OpenFoodFactsLookup: ProductLookup {
     var session: URLSession = .shared
     var baseURL = URL(string: "https://world.openfoodfacts.org")!
+    /// Search-a-licious, Open Food Facts' full-text search service.
+    var searchURL = URL(string: "https://search.openfoodfacts.org/search")!
 
     static let userAgent = "myPantry-iOS/0.1 (personal pantry tracker)"
 
@@ -54,6 +58,53 @@ struct OpenFoodFactsLookup: ProductLookup {
         return try Self.parse(data, barcode: code)
     }
 
+    func search(_ query: String) async throws -> [ProductInfo] {
+        let trimmed = query.trimmingCharacters(in: .whitespaces)
+        guard trimmed.count >= 2 else { return [] }
+        var components = URLComponents(url: searchURL, resolvingAgainstBaseURL: false)!
+        components.queryItems = [
+            URLQueryItem(name: "q", value: trimmed),
+            URLQueryItem(name: "page_size", value: "25"),
+            URLQueryItem(name: "fields", value: "code,product_name,brands,quantity,image_front_url,categories_tags"),
+        ]
+        var request = URLRequest(url: components.url!)
+        request.setValue(Self.userAgent, forHTTPHeaderField: "User-Agent")
+        request.timeoutInterval = 10
+        let (data, response) = try await session.data(for: request)
+        if let http = response as? HTTPURLResponse, !(200..<300).contains(http.statusCode) {
+            throw URLError(.badServerResponse)
+        }
+        return try Self.parseSearch(data)
+    }
+
+    static func parseSearch(_ data: Data) throws -> [ProductInfo] {
+        let decoded = try JSONDecoder().decode(SearchResponse.self, from: data)
+        var seen = Set<String>()
+        return (decoded.hits ?? []).compactMap { hit in
+            guard let code = hit.code, let name = hit.product_name?.trimmingCharacters(in: .whitespaces),
+                  !name.isEmpty, seen.insert(code).inserted else { return nil }
+            let brand = hit.brands?.first.map(cleanTag)
+            return ProductInfo(
+                barcode: code,
+                name: name,
+                brand: brand,
+                size: hit.quantity,
+                imageURL: hit.image_front_url.flatMap(URL.init(string:)),
+                suggestedCategory: category(from: (hit.categories_tags ?? []) + [name])
+            )
+        }
+    }
+
+    /// Turns a tag like "xx:simply-organic" into "Simply Organic".
+    static func cleanTag(_ tag: String) -> String {
+        var value = tag
+        if let colon = value.firstIndex(of: ":"), value.distance(from: value.startIndex, to: colon) == 2 {
+            value = String(value[value.index(after: colon)...])
+        }
+        value = value.replacingOccurrences(of: "-", with: " ")
+        return value == value.lowercased() ? value.capitalized : value
+    }
+
     static func parse(_ data: Data, barcode: String) throws -> ProductInfo? {
         let decoded = try JSONDecoder().decode(Response.self, from: data)
         guard decoded.status == 1, let product = decoded.product,
@@ -79,7 +130,7 @@ struct OpenFoodFactsLookup: ProductLookup {
     static func category(from tags: [String]) -> ItemCategory {
         let joined = tags.joined(separator: " ").lowercased()
         let rules: [(ItemCategory, [String])] = [
-            (.spices, ["spice", "seasoning", "herb", "salt", "pepper"]),
+            (.spices, ["spice", "seasoning", "herb", "salt", "pepper", "cumin", "paprika", "cinnamon", "oregano", "basil", "thyme", "turmeric", "chili", "nutmeg", "ginger", "garlic powder", "onion powder"]),
             (.pastaAndNoodles, ["pasta", "noodle", "spaghetti", "macaroni"]),
             (.grainsAndRice, ["rice", "grain", "cereal", "oat", "quinoa", "lentil", "bean"]),
             (.baking, ["flour", "sugar", "baking", "yeast", "chocolate-chip"]),
@@ -92,6 +143,19 @@ struct OpenFoodFactsLookup: ProductLookup {
             return category
         }
         return .other
+    }
+
+    private struct SearchResponse: Decodable {
+        var hits: [Hit]?
+    }
+
+    private struct Hit: Decodable {
+        var code: String?
+        var product_name: String?
+        var brands: [String]?
+        var quantity: String?
+        var image_front_url: String?
+        var categories_tags: [String]?
     }
 
     private struct Response: Decodable {

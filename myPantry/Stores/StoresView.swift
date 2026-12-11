@@ -87,7 +87,7 @@ struct StoresView: View {
 
     private func sendTest() async {
         await StoreReminder.requestAuthorization()
-        let names = PantryItem.itemsToBuy(at: stores.first, in: context).map(\.name)
+        let names = PantryItem.itemsToBuy(at: stores.first, in: context).map(\.reminderName)
         await StoreReminder.send(
             storeName: stores.first?.name ?? "the store",
             itemNames: names.isEmpty ? ["(nothing is low right now)"] : names,

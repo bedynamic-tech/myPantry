@@ -84,7 +84,7 @@ final class StoreMonitor: NSObject {
         guard let store = try? context.fetch(descriptor).first, store.remindersEnabled else { return }
         if let last = store.lastRemindedAt, Date.now.timeIntervalSince(last) < StoreReminder.cooldown { return }
 
-        let names = PantryItem.itemsToBuy(at: store, in: context).map(\.name)
+        let names = PantryItem.itemsToBuy(at: store, in: context).map(\.reminderName)
         guard !names.isEmpty else { return }
         store.lastRemindedAt = .now
         try? context.save()

@@ -13,6 +13,12 @@ final class PantryItem {
     /// The item counts as running low at or below this level. Defaults to 1/4.
     var lowThresholdRaw: String = QuantityLevel.quarter.rawValue
 
+    /// How many you have, counting the open one. Spares keep an item from being low.
+    var count: Int = 1
+
+    /// How many you normally buy at once, shown in store reminders.
+    var usualBuy: Int = 1
+
     /// Include this item in arrival reminders at saved stores when it is low.
     var remindAtStores: Bool = true
 
@@ -68,7 +74,26 @@ final class PantryItem {
     }
 
     /// True when the item is at or below its low level, so it is worth buying.
-    var isRunningLow: Bool { quantity.isLow(threshold: lowThreshold) }
+    var isRunningLow: Bool { count <= 1 && quantity.isLow(threshold: lowThreshold) }
+
+    /// Name for store reminders, with the usual amount when it is more than one.
+    var reminderName: String { usualBuy > 1 ? "\(name) (\(usualBuy))" : name }
+
+    /// Sets the level of the open one. Finishing it with spares left opens the next one.
+    func setLevel(_ level: QuantityLevel) {
+        if level == .empty && count > 1 {
+            count -= 1
+            quantity = .full
+        } else {
+            quantity = level
+        }
+    }
+
+    /// Back to full stock after shopping.
+    func restock() {
+        count = max(usualBuy, 1)
+        quantity = .full
+    }
 }
 
 extension PantryItem {

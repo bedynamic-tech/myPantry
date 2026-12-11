@@ -56,12 +56,15 @@ private struct DataScannerRepresentable: UIViewControllerRepresentable {
     func makeUIViewController(context: Context) -> DataScannerViewController {
         let scanner = DataScannerViewController(
             recognizedDataTypes: [.barcode(symbologies: [.ean13, .ean8, .upce, .code128])],
-            qualityLevel: .balanced,
+            qualityLevel: .accurate,
             recognizesMultipleItems: false,
             isHighFrameRateTrackingEnabled: false,
             isHighlightingEnabled: true
         )
         scanner.delegate = context.coordinator
+        // Zooming in lets you hold the phone farther back, past the lens's minimum focus
+        // distance. Up close the camera keeps refocusing, which looks like rapid shaking.
+        scanner.zoomFactor = min(max(2.0, scanner.minZoomFactor), scanner.maxZoomFactor)
         try? scanner.startScanning()
         return scanner
     }

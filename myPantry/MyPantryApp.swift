@@ -15,6 +15,11 @@ struct MyPantryApp: App {
             fatalError("Could not open the pantry database: \(error)")
         }
         self.container = container
+        #if DEBUG
+        if ProcessInfo.processInfo.arguments.contains("-seedSampleData") {
+            SampleData.insert(into: container.mainContext)
+        }
+        #endif
         _storeMonitor = State(initialValue: StoreMonitor(container: container))
         UNUserNotificationCenter.current().delegate = NotificationPresenter.shared
     }

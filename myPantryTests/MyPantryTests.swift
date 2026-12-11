@@ -84,6 +84,37 @@ struct ItemsToBuyTests {
     }
 }
 
+@MainActor
+struct CountTests {
+    @Test func sparesKeepItemFromBeingLow() {
+        let creamer = PantryItem(name: "Creamer", quantity: .empty)
+        creamer.count = 2
+        #expect(!creamer.isRunningLow)
+        creamer.count = 1
+        #expect(creamer.isRunningLow)
+    }
+
+    @Test func finishingOneOpensTheNext() {
+        let creamer = PantryItem(name: "Creamer", quantity: .quarter)
+        creamer.count = 2
+        creamer.setLevel(.empty)
+        #expect(creamer.count == 1)
+        #expect(creamer.quantity == .full)
+        creamer.setLevel(.empty)
+        #expect(creamer.count == 1)
+        #expect(creamer.quantity == .empty)
+    }
+
+    @Test func restockUsesUsualAmount() {
+        let creamer = PantryItem(name: "Creamer", quantity: .empty)
+        creamer.usualBuy = 2
+        creamer.restock()
+        #expect(creamer.count == 2)
+        #expect(creamer.quantity == .full)
+        #expect(creamer.reminderName == "Creamer (2)")
+    }
+}
+
 struct StoreReminderTests {
     @Test func noReminderWhenNothingIsLow() {
         #expect(StoreReminder.content(storeName: "Kroger", itemNames: []) == nil)
@@ -118,6 +149,19 @@ struct OpenFoodFactsParsingTests {
     @Test func returnsNilWhenNotFound() throws {
         let json = #"{"status":0,"status_verbose":"product not found"}"#
         #expect(try OpenFoodFactsLookup.parse(Data(json.utf8), barcode: "1") == nil)
+    }
+
+    @Test func parsesSearchResults() throws {
+        let json = """
+        {"hits":[{"code":"0089836185143","brands":["xx:simply-organic"],"quantity":"2.31 oz (65g)",
+        "product_name":"Cumin","image_front_url":"https://images.example/cumin.jpg"},
+        {"code":"0089836185143","product_name":"Cumin duplicate"},
+        {"code":"1","product_name":""}]}
+        """
+        let results = try OpenFoodFactsLookup.parseSearch(Data(json.utf8))
+        #expect(results.count == 1)
+        #expect(results[0].displayName == "Simply Organic Cumin")
+        #expect(results[0].suggestedCategory == .spices)
     }
 
     @Test func mapsSpiceCategory() {

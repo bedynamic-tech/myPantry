@@ -12,6 +12,7 @@ struct PantryListView: View {
     @State private var editorRoute: EditorRoute?
     @State private var scanResult: PantryItem?
     @State private var showSettings = false
+    @State private var showProductSearch = false
 
     var body: some View {
         NavigationStack {
@@ -34,12 +35,12 @@ struct PantryListView: View {
                                 PantryItemRow(item: item)
                             }
                             .swipeActions(edge: .leading, allowsFullSwipe: true) {
-                                Button { item.quantity = item.quantity.lower } label: {
+                                Button { item.setLevel(item.quantity.lower) } label: {
                                     Label("Used Some", systemImage: "minus.circle")
                                 }
                                 .tint(.orange)
                                 .disabled(item.quantity == .empty)
-                                Button { item.quantity = .full } label: {
+                                Button { item.restock() } label: {
                                     Label("Restock", systemImage: "arrow.counterclockwise.circle")
                                 }
                                 .tint(.green)
@@ -73,7 +74,7 @@ struct PantryListView: View {
                     Button { isScanning = true } label: {
                         Label("Scan", systemImage: "barcode.viewfinder")
                     }
-                    Button { editorRoute = EditorRoute(mode: .new(barcode: nil)) } label: {
+                    Button { showProductSearch = true } label: {
                         Label("Add Item", systemImage: "plus")
                     }
                 }
@@ -83,6 +84,9 @@ struct PantryListView: View {
             }
             .sheet(item: $editorRoute) { route in
                 NavigationStack { ItemEditorView(mode: route.mode) }
+            }
+            .sheet(isPresented: $showProductSearch) {
+                ProductSearchView()
             }
             .sheet(isPresented: $showSettings) {
                 SettingsView()
@@ -143,22 +147,32 @@ struct PantryItemRow: View {
     @AppStorage(QuantityDisplay.storageKey) private var display: QuantityDisplay = .level
 
     var body: some View {
-        HStack(spacing: 12) {
+        HStack(spacing: 10) {
             ItemThumbnail(photoData: item.photoData, category: item.category)
-                .frame(width: 44, height: 44)
+                .frame(width: 40, height: 40)
+            // The name takes all the width the amount controls don't need.
             Text(item.name)
                 .lineLimit(2)
                 .truncationMode(.tail)
-            Spacer(minLength: 8)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .layoutPriority(1)
+            if item.count > 1 {
+                Text("×\(item.count)")
+                    .font(.subheadline.monospacedDigit())
+                    .foregroundStyle(.secondary)
+                    .accessibilityLabel("\(item.count) on hand")
+                    .fixedSize()
+            }
             // Tapping the amount opens a level picker without leaving the list.
             Menu {
                 QuantityMenuItems(item: item)
             } label: {
                 amount
-                    .frame(minWidth: 44, minHeight: 44)
+                    .frame(minWidth: 30, minHeight: 44)
                     .contentShape(Rectangle())
             }
             .buttonStyle(.borderless)
+            .fixedSize()
             .accessibilityLabel("\(item.name), \(item.quantity.label) left")
             .accessibilityHint("Change how much is left")
         }
@@ -185,7 +199,7 @@ struct QuantityMenuItems: View {
         Section("How much is left?") {
             ForEach(QuantityLevel.allCases) { level in
                 Button {
-                    item.quantity = level
+                    item.setLevel(level)
                 } label: {
                     if level == item.quantity {
                         Label(level.label, systemImage: "checkmark")
@@ -229,12 +243,12 @@ struct QuantityGauge: View {
 
     var body: some View {
         Gauge(value: level.fraction) {
-            Text("Quantity")
+            EmptyView()
         }
         .gaugeStyle(.accessoryCircularCapacity)
         .tint(isLow ? .orange : .accentColor)
-        .scaleEffect(0.6)
-        .frame(width: 36, height: 36)
+        .scaleEffect(0.45)
+        .frame(width: 26, height: 26)
         .accessibilityLabel("Quantity \(level.label)")
     }
 }
@@ -272,6 +286,9 @@ struct AlreadyHaveItView: View {
                     }
                     .pickerStyle(.inline)
                     .labelsHidden()
+                    Stepper(value: $item.count, in: 1...99) {
+                        LabeledContent("On Hand", value: "\(item.count)")
+                    }
                 }
 
                 Section {

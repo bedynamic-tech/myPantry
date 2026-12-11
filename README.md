@@ -8,11 +8,12 @@ It is easy to come home with a third jar of cumin or a fourth box of spaghetti b
 
 ## Features (v0.1)
 
-- **Add items by barcode or by hand.** Scan a barcode with the camera (VisionKit `DataScannerViewController`), or type the name yourself.
+- **Add items by barcode or by search.** Scan a barcode with the camera (VisionKit `DataScannerViewController`), or tap + to search Open Food Facts by name and pick a product. "Add manually" is always there for things the database doesn't have.
 - **Product matching.** A scanned barcode is looked up in [Open Food Facts](https://world.openfoodfacts.org), a free, open product database. A match fills in the name, brand, size, a suggested category and a product photo. Anything you typed is never overwritten.
 - **"You already have this."** Scanning a barcode that is already in your pantry shows the item and its quantity instead of adding a duplicate. This is the main in-store flow.
 - **Photos.** Take a picture with the camera or pick one from your library. Photos are resized and stored outside the main database.
-- **One-tap quantity.** Full, 3/4, 1/2, 1/4 or Empty.
+- **One-tap quantity.** Full, 3/4, 1/2, 1/4 or Empty. Tap an item's gauge on the list, swipe for Used Some or Restock, or long-press.
+- **Counts.** "On Hand" counts the open one plus spares, so two creamers with one half full is not low. Finishing one with spares left opens the next. "Usually Buy" shows in store reminders, like "Creamer (2)".
 - **Custom low level per item.** Each item has its own "Low at" level (3/4, 1/2, 1/4 or Empty, default 1/4). Rice might be low at 1/2 while a spice you rarely use is only low when empty.
 - **Store arrival reminders.** Save the stores you shop at (searched with Apple Maps). When you arrive at one, myPantry sends a notification listing items that are low or empty. It uses `CLMonitor` geofences, so it works with the app closed, but it needs location access set to "Always". Stores live under Settings. Each item can opt out with "Remind me at stores" or be limited to specific stores (default: any store), reminders are limited to one per store every 2 hours, and the Stores screen has a test button.
 - **Settings.** Choose whether list rows show a level gauge or the fraction left (3/4, 1/2, and so on).
@@ -34,6 +35,8 @@ open myPantry.xcodeproj
 ```
 
 The generated `myPantry.xcodeproj` is committed so the project opens without XcodeGen, but `project.yml` is the source of truth. After editing `project.yml` or adding files, run `xcodegen generate` again.
+
+In debug builds, launch with the argument `-seedSampleData` to fill an empty pantry with example items.
 
 Run the tests from the command line:
 
