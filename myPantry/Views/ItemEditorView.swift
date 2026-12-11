@@ -27,6 +27,7 @@ struct ItemEditorView: View {
 
     @State private var photoItem: PhotosPickerItem?
     @State private var showCamera = false
+    @State private var showLibrary = false
     @State private var showScanner = false
     @State private var lookupState: LookupState = .idle
 
@@ -37,31 +38,30 @@ struct ItemEditorView: View {
     var body: some View {
         Form {
             Section {
-                HStack {
-                    Spacer()
-                    ItemThumbnail(photoData: photoData, category: category)
-                        .frame(width: 120, height: 120)
-                    Spacer()
+                VStack(spacing: 12) {
+                    ItemThumbnail(photoData: photoData, category: category, cornerRadius: 16)
+                        .frame(width: 160, height: 160)
+                    Menu {
+                        if CameraPicker.isAvailable {
+                            Button { showCamera = true } label: {
+                                Label("Take Photo", systemImage: "camera")
+                            }
+                        }
+                        Button { showLibrary = true } label: {
+                            Label("Choose from Library", systemImage: "photo.on.rectangle")
+                        }
+                        if photoData != nil {
+                            Button(role: .destructive) { photoData = nil } label: {
+                                Label("Remove Photo", systemImage: "trash")
+                            }
+                        }
+                    } label: {
+                        Text(photoData == nil ? "Add Photo" : "Change Photo")
+                            .font(.subheadline.weight(.semibold))
+                    }
                 }
+                .frame(maxWidth: .infinity)
                 .listRowBackground(Color.clear)
-                HStack {
-                    PhotosPicker(selection: $photoItem, matching: .images) {
-                        Label("Library", systemImage: "photo")
-                    }
-                    Spacer()
-                    if CameraPicker.isAvailable {
-                        Button { showCamera = true } label: {
-                            Label("Camera", systemImage: "camera")
-                        }
-                    }
-                    if photoData != nil {
-                        Spacer()
-                        Button(role: .destructive) { photoData = nil } label: {
-                            Label("Remove", systemImage: "trash")
-                        }
-                    }
-                }
-                .buttonStyle(.borderless)
             }
 
             Section("Item") {
@@ -126,6 +126,7 @@ struct ItemEditorView: View {
                     .disabled(name.trimmingCharacters(in: .whitespaces).isEmpty)
             }
         }
+        .photosPicker(isPresented: $showLibrary, selection: $photoItem, matching: .images)
         .sheet(isPresented: $showCamera) {
             CameraPicker { image in photoData = image.pantryJPEGData() }
                 .ignoresSafeArea()

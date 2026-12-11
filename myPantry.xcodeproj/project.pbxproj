@@ -18,6 +18,7 @@
 		705C0CB46CD269A30351FE90 /* PantryItem.swift in Sources */ = {isa = PBXBuildFile; fileRef = 014A66038ABCF160919BC856 /* PantryItem.swift */; };
 		7424152B4CEFD0D5E4B43977 /* MyPantryTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = BD04C247D3625C9B353A7280 /* MyPantryTests.swift */; };
 		81B76062731EFF180D29AD34 /* ItemCategory.swift in Sources */ = {isa = PBXBuildFile; fileRef = EE1D285F2687B74F3C390B96 /* ItemCategory.swift */; };
+		95F9EE050B48E89AAB48480B /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 54FE1E0EEEA6C37C3F2986F4 /* SettingsView.swift */; };
 		B979240FDD6C3B547C0D4D2A /* QuantityLevel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1D91E528FFC68BDE93A631E3 /* QuantityLevel.swift */; };
 		CFDEAF6B9B43139ED2B06ADA /* MyPantryApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = B6DC5356AB06D9D7C506EEDB /* MyPantryApp.swift */; };
 		D264AC1A6D71E20F379BBB19 /* StoreMonitor.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1FAAB5094E9499F44D60047 /* StoreMonitor.swift */; };
@@ -46,6 +47,7 @@
 		28B823D20909BDA85827C77A /* BarcodeScannerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BarcodeScannerView.swift; sourceTree = "<group>"; };
 		496FEA0F960F96113598BAB7 /* ItemEditorView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ItemEditorView.swift; sourceTree = "<group>"; };
 		4E9F4293AA91C6780249EDC2 /* ProductLookupService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProductLookupService.swift; sourceTree = "<group>"; };
+		54FE1E0EEEA6C37C3F2986F4 /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
 		627CA18430DC27367CFFD6BC /* QuantityPicker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QuantityPicker.swift; sourceTree = "<group>"; };
 		6E7F0571D1B304F840F9B4FC /* StoresView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StoresView.swift; sourceTree = "<group>"; };
 		964406D091728A1F93C9F0DD /* PantryListView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PantryListView.swift; sourceTree = "<group>"; };
@@ -73,6 +75,7 @@
 				496FEA0F960F96113598BAB7 /* ItemEditorView.swift */,
 				964406D091728A1F93C9F0DD /* PantryListView.swift */,
 				627CA18430DC27367CFFD6BC /* QuantityPicker.swift */,
+				54FE1E0EEEA6C37C3F2986F4 /* SettingsView.swift */,
 			);
 			path = Views;
 			sourceTree = "<group>";
@@ -258,6 +261,7 @@
 				3B07D2B894A1AD3F6EC4E566 /* ProductLookupService.swift in Sources */,
 				B979240FDD6C3B547C0D4D2A /* QuantityLevel.swift in Sources */,
 				48B53BCE70CB5D7DE3F2CDAF /* QuantityPicker.swift in Sources */,
+				95F9EE050B48E89AAB48480B /* SettingsView.swift in Sources */,
 				D264AC1A6D71E20F379BBB19 /* StoreMonitor.swift in Sources */,
 				E7BEC7590322FC7E84ECDAF4 /* StoreReminder.swift in Sources */,
 				2B104739FE616CA254A2A6A5 /* StoresView.swift in Sources */,

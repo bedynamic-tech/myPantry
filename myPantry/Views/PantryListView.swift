@@ -11,7 +11,7 @@ struct PantryListView: View {
     @State private var isScanning = false
     @State private var editorRoute: EditorRoute?
     @State private var scanResult: PantryItem?
-    @State private var showStores = false
+    @State private var showSettings = false
 
     var body: some View {
         NavigationStack {
@@ -45,8 +45,8 @@ struct PantryListView: View {
             .searchable(text: $searchText, prompt: "Do I have...?")
             .toolbar {
                 ToolbarItemGroup(placement: .topBarLeading) {
-                    Button { showStores = true } label: {
-                        Label("Stores", systemImage: "storefront")
+                    Button { showSettings = true } label: {
+                        Label("Settings", systemImage: "gearshape")
                     }
                     Toggle(isOn: $showLowOnly) {
                         Label("Running low", systemImage: "exclamationmark.circle")
@@ -69,8 +69,8 @@ struct PantryListView: View {
             .sheet(item: $editorRoute) { route in
                 NavigationStack { ItemEditorView(mode: route.mode) }
             }
-            .sheet(isPresented: $showStores) {
-                StoresView()
+            .sheet(isPresented: $showSettings) {
+                SettingsView()
             }
             .sheet(item: $scanResult) { item in
                 AlreadyHaveItView(item: item)
@@ -125,20 +125,23 @@ private struct EditorRoute: Identifiable {
 
 struct PantryItemRow: View {
     let item: PantryItem
+    @AppStorage(QuantityDisplay.storageKey) private var display: QuantityDisplay = .level
 
     var body: some View {
         HStack(spacing: 12) {
             ItemThumbnail(photoData: item.photoData, category: item.category)
                 .frame(width: 44, height: 44)
-            VStack(alignment: .leading, spacing: 2) {
-                Text(item.name).font(.body)
+            Text(item.name)
+            Spacer()
+            switch display {
+            case .level:
+                QuantityGauge(level: item.quantity, isLow: item.isRunningLow)
+                    .frame(width: 14, height: 32)
+            case .fraction:
                 Text(item.quantity.label)
-                    .font(.caption)
+                    .font(.subheadline.monospacedDigit())
                     .foregroundStyle(item.isRunningLow ? .orange : .secondary)
             }
-            Spacer()
-            QuantityGauge(level: item.quantity, isLow: item.isRunningLow)
-                .frame(width: 14, height: 32)
         }
         .accessibilityElement(children: .combine)
     }
@@ -147,18 +150,24 @@ struct PantryItemRow: View {
 struct ItemThumbnail: View {
     let photoData: Data?
     let category: ItemCategory
+    var cornerRadius: CGFloat = 8
 
     var body: some View {
-        if let photoData, let image = UIImage(data: photoData) {
-            Image(uiImage: image)
-                .resizable()
-                .scaledToFill()
-                .clipShape(RoundedRectangle(cornerRadius: 8))
-        } else {
-            RoundedRectangle(cornerRadius: 8)
-                .fill(.quaternary)
-                .overlay(Image(systemName: category.symbol).foregroundStyle(.secondary))
-        }
+        // The shape sets the size; the photo fills it and is clipped, so it never spills outside.
+        RoundedRectangle(cornerRadius: cornerRadius)
+            .fill(.quaternary)
+            .overlay {
+                if let photoData, let image = UIImage(data: photoData) {
+                    Image(uiImage: image)
+                        .resizable()
+                        .scaledToFill()
+                } else {
+                    Image(systemName: category.symbol)
+                        .font(.title2)
+                        .foregroundStyle(.secondary)
+                }
+            }
+            .clipShape(RoundedRectangle(cornerRadius: cornerRadius))
     }
 }
 

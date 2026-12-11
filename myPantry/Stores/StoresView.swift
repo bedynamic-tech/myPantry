@@ -6,14 +6,12 @@ import CoreLocation
 /// Lists the stores the user shops at and the permissions arrival reminders need.
 struct StoresView: View {
     @Environment(\.modelContext) private var context
-    @Environment(\.dismiss) private var dismiss
     @Environment(StoreMonitor.self) private var monitor
     @Query(sort: \GroceryStore.name) private var stores: [GroceryStore]
     @State private var showAdd = false
     @State private var testSent = false
 
     var body: some View {
-        NavigationStack {
             List {
                 Section {
                     Text("When you arrive at one of these stores, myPantry sends a notification listing items that are low or empty.")
@@ -46,9 +44,6 @@ struct StoresView: View {
             .navigationTitle("Stores")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .confirmationAction) {
-                    Button("Done") { dismiss() }
-                }
                 ToolbarItem(placement: .primaryAction) {
                     Button { showAdd = true } label: { Label("Add Store", systemImage: "plus") }
                         .disabled(stores.count >= StoreMonitor.maxStores)
@@ -57,7 +52,6 @@ struct StoresView: View {
             .sheet(isPresented: $showAdd) {
                 AddStoreView { Task { await monitor.sync() } }
             }
-        }
     }
 
     @ViewBuilder
