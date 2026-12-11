@@ -28,6 +28,7 @@ struct ItemEditorView: View {
     @State private var photoItem: PhotosPickerItem?
     @State private var showCamera = false
     @State private var showLibrary = false
+    @State private var confirmDelete = false
     @State private var showScanner = false
     @State private var lookupState: LookupState = .idle
 
@@ -112,6 +113,16 @@ struct ItemEditorView: View {
             Section("Notes") {
                 TextField("Optional", text: $notes, axis: .vertical)
             }
+
+            if case .edit = mode {
+                Section {
+                    Button(role: .destructive) { confirmDelete = true } label: {
+                        Text("Remove Item")
+                            .font(.body.weight(.semibold))
+                            .frame(maxWidth: .infinity)
+                    }
+                }
+            }
         }
         .navigationTitle(isNew ? "New Item" : "Edit Item")
         .navigationBarTitleDisplayMode(.inline)
@@ -125,6 +136,9 @@ struct ItemEditorView: View {
                 Button("Save", action: save)
                     .disabled(name.trimmingCharacters(in: .whitespaces).isEmpty)
             }
+        }
+        .confirmationDialog("Remove \(name.isEmpty ? "this item" : name) from your pantry?", isPresented: $confirmDelete, titleVisibility: .visible) {
+            Button("Remove Item", role: .destructive, action: deleteItem)
         }
         .photosPicker(isPresented: $showLibrary, selection: $photoItem, matching: .images)
         .sheet(isPresented: $showCamera) {
@@ -212,6 +226,13 @@ struct ItemEditorView: View {
         } catch {
             lookupState = .failed
         }
+    }
+
+    private func deleteItem() {
+        guard case .edit(let item) = mode else { return }
+        dismiss()
+        context.delete(item)
+        try? context.save()
     }
 
     private func save() {
