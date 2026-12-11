@@ -7,6 +7,7 @@ struct PantryListView: View {
 
     @State private var searchText = ""
     @State private var showLowOnly = false
+    @State private var categoryFilter: ItemCategory?
     @State private var isScanning = false
     @State private var editorRoute: EditorRoute?
     @State private var scanResult: PantryItem?
@@ -21,7 +22,7 @@ struct PantryListView: View {
 
     var body: some View {
         NavigationStack {
-            PantryItemsList(pantry: session.activePantry, searchText: searchText, showLowOnly: showLowOnly)
+            PantryItemsList(pantry: session.activePantry, searchText: searchText, showLowOnly: showLowOnly, category: categoryFilter)
                 // Rebuild the list when switching pantries.
                 .id(session.activePantry.objectID)
                 .navigationTitle(session.activePantry.name)
@@ -43,6 +44,21 @@ struct PantryListView: View {
                         .accessibilityHint("Shows only items that are running low")
                     }
                     ToolbarItemGroup(placement: .topBarTrailing) {
+                        Menu {
+                            Picker("Category", selection: $categoryFilter) {
+                                Label("All Categories", systemImage: "square.grid.2x2").tag(ItemCategory?.none)
+                                Section {
+                                    ForEach(ItemCategory.allCases) { category in
+                                        Label(category.label, systemImage: category.symbol).tag(Optional(category))
+                                    }
+                                }
+                            }
+                        } label: {
+                            Label("Filter by Category",
+                                  systemImage: categoryFilter == nil
+                                    ? "line.3.horizontal.decrease"
+                                    : "line.3.horizontal.decrease.circle.fill")
+                        }
                         Button { isScanning = true } label: {
                             Label("Add Item", systemImage: "plus")
                         }
@@ -168,12 +184,14 @@ private enum PantryNameAlert: Identifiable {
 private struct PantryItemsList: View {
     let searchText: String
     let showLowOnly: Bool
+    let category: ItemCategory?
     @Environment(\.managedObjectContext) private var context
     @FetchRequest private var items: FetchedResults<PantryItem>
 
-    init(pantry: Pantry, searchText: String, showLowOnly: Bool) {
+    init(pantry: Pantry, searchText: String, showLowOnly: Bool, category: ItemCategory?) {
         self.searchText = searchText
         self.showLowOnly = showLowOnly
+        self.category = category
         _items = FetchRequest(
             sortDescriptors: [NSSortDescriptor(key: "name", ascending: true, selector: #selector(NSString.localizedCaseInsensitiveCompare(_:)))],
             predicate: NSPredicate(format: "pantry == %@", pantry),
@@ -188,6 +206,12 @@ private struct PantryItemsList: View {
                     "This pantry is empty",
                     systemImage: "cabinet",
                     description: Text("Tap + to scan a barcode or add your first item.")
+                )
+            } else if filteredItems.isEmpty && category != nil && searchText.isEmpty {
+                ContentUnavailableView(
+                    "No \(category!.label)",
+                    systemImage: category!.symbol,
+                    description: Text(showLowOnly ? "Nothing in this category is running low." : "Nothing in this pantry is in this category yet.")
                 )
             } else if filteredItems.isEmpty && showLowOnly && searchText.isEmpty {
                 ContentUnavailableView("Nothing is running low", systemImage: "checkmark.circle")
@@ -224,6 +248,7 @@ private struct PantryItemsList: View {
     private var filteredItems: [PantryItem] {
         items.filter { item in
             (!showLowOnly || item.isRunningLow) &&
+            (category == nil || item.category == category) &&
             (searchText.isEmpty
              || item.name.localizedCaseInsensitiveContains(searchText)
              || item.barcode == searchText)

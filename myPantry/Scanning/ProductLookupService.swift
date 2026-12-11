@@ -92,7 +92,7 @@ struct OpenFoodFactsLookup: ProductLookup {
                 brand: brand,
                 size: hit.quantity,
                 imageURL: hit.image_front_url.flatMap(URL.init(string:)),
-                suggestedCategory: category(from: (hit.categories_tags ?? []) + [name])
+                suggestedCategory: category(from: [name] + (hit.categories_tags ?? []))
             )
         }
     }
@@ -124,7 +124,7 @@ struct OpenFoodFactsLookup: ProductLookup {
             brand: brand,
             size: product.quantity,
             imageURL: image.flatMap(URL.init(string:)),
-            suggestedCategory: category(from: product.categories_tags ?? []),
+            suggestedCategory: category(from: [name] + (product.categories_tags ?? [])),
             nutrition: nutrition(from: product.nutriments, servingSize: product.serving_size)
         )
     }
@@ -160,24 +160,35 @@ struct OpenFoodFactsLookup: ProductLookup {
 
     /// Maps Open Food Facts category tags (like "en:spices") onto our categories.
     static func category(from tags: [String]) -> ItemCategory {
-        let joined = tags.joined(separator: " ").lowercased()
-        let rules: [(ItemCategory, [String])] = [
-            (.spices, ["spice", "seasoning", "herb", "salt", "pepper", "cumin", "paprika", "cinnamon", "oregano", "basil", "thyme", "turmeric", "chili", "nutmeg", "ginger", "garlic powder", "onion powder"]),
-            (.pastaAndNoodles, ["pasta", "noodle", "spaghetti", "macaroni"]),
-            (.dairy, ["dairy", "milk", "cheese", "yogurt", "creamer", "butter", "cream"]),
-            (.bread, ["bread", "bakery", "bagel", "tortilla", "bun", "baguette"]),
-            (.grainsAndRice, ["rice", "grain", "cereal", "oat", "quinoa", "lentil", "bean"]),
-            (.baking, ["flour", "sugar", "baking", "yeast", "chocolate-chip"]),
-            (.cannedGoods, ["canned", "tinned", "soup"]),
-            (.condiments, ["sauce", "condiment", "dressing", "vinegar", "oil", "ketchup", "mustard"]),
-            (.snacks, ["snack", "chip", "crisp", "cracker", "cookie", "biscuit", "bar"]),
-            (.beverages, ["beverage", "drink", "coffee", "tea", "juice"]),
-        ]
-        for (category, keywords) in rules where keywords.contains(where: joined.contains) {
-            return category
+        // Open Food Facts lists tags from general to specific, so check the most specific first.
+        // Broad parent tags like "plant-based-foods-and-beverages" would otherwise match the wrong rule.
+        let ignored: Set<String> = ["plant-based-foods-and-beverages", "plant-based-foods", "foods", "beverages-and-beverages-preparations"]
+        for tag in tags.reversed() {
+            let value = tag.lowercased()
+            let bare = value.split(separator: ":", maxSplits: 1).last.map(String.init) ?? value
+            guard !ignored.contains(bare) else { continue }
+            if let match = categoryRules.first(where: { $0.keywords.contains(where: bare.contains) }) {
+                return match.category
+            }
         }
         return .other
     }
+
+    /// Checked in order, so more specific products (juice, sauce, canned) win over plain produce.
+    static let categoryRules: [(category: ItemCategory, keywords: [String])] = [
+        (.spices, ["spice", "seasoning", "herb", "salt", "pepper", "cumin", "paprika", "cinnamon", "oregano", "basil", "thyme", "turmeric", "chili", "nutmeg", "ginger", "garlic powder", "onion powder"]),
+        (.pastaAndNoodles, ["pasta", "noodle", "spaghetti", "macaroni"]),
+        (.beverages, ["beverage", "drink", "coffee", "juice", "soda"]),
+        (.dairy, ["dairy", "milk", "cheese", "yogurt", "creamer", "butter", "cream"]),
+        (.bread, ["bread", "bakery", "bagel", "tortilla", "bun", "baguette"]),
+        (.grainsAndRice, ["rice", "grain", "cereal", "oat", "quinoa", "lentil", "bean"]),
+        (.baking, ["flour", "sugar", "baking", "yeast", "chocolate-chip"]),
+        (.cannedGoods, ["canned", "tinned", "soup"]),
+        (.condiments, ["sauce", "condiment", "dressing", "vinegar", "oil", "ketchup", "mustard", "jam", "marmalade", "spread"]),
+        (.snacks, ["snack", "chip", "crisp", "cracker", "cookie", "biscuit", "bar"]),
+        (.beverages, ["tea"]),
+        (.produce, ["fruit", "vegetable", "produce", "orange", "citrus", "apple", "banana", "lemon", "lime", "grape", "berry", "berries", "pear", "peach", "plum", "mango", "melon", "pineapple", "avocado", "cherry", "cherries", "kiwi", "tangerine", "clementine", "mandarin", "carrot", "potato", "onion", "tomato", "lettuce", "spinach", "broccoli", "cucumber", "celery", "zucchini", "squash", "cabbage", "kale", "mushroom", "garlic", "salad"]),
+    ]
 
     private struct SearchResponse: Decodable {
         var hits: [Hit]?

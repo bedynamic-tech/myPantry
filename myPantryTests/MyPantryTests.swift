@@ -295,6 +295,18 @@ struct NutritionParsingTests {
     }
 }
 
+struct CategoryMappingTests {
+    @Test func oranges() {
+        #expect(OpenFoodFactsLookup.category(from: ["Navel Oranges", "en:plant-based-foods-and-beverages", "en:plant-based-foods", "en:fruits-and-vegetables-based-foods", "en:fruits-based-foods", "en:fruits", "en:citrus", "en:oranges"]) == .produce)
+        #expect(OpenFoodFactsLookup.category(from: ["Oranges"]) == .produce)
+    }
+
+    @Test func specificBeatsGeneral() {
+        #expect(OpenFoodFactsLookup.category(from: ["Orange Juice", "en:plant-based-foods-and-beverages", "en:beverages", "en:fruit-juices", "en:orange-juices"]) == .beverages)
+        #expect(OpenFoodFactsLookup.category(from: ["Diced Tomatoes", "en:plant-based-foods", "en:canned-foods", "en:canned-tomatoes"]) == .cannedGoods)
+    }
+}
+
 struct StoreReminderTests {
     @Test func noReminderWhenNothingIsLow() {
         #expect(StoreReminder.content(storeName: "Kroger", itemNames: []) == nil)
