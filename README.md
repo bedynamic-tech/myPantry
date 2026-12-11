@@ -54,7 +54,8 @@ myPantry/
   Views/       Pantry list, item editor, quantity picker
   Scanning/    Barcode scanner, camera picker, Open Food Facts lookup
   Stores/      Saved stores, geofence monitoring, arrival notifications
-  Resources/   Asset catalog and AppIcon.icon (Icon Composer)
+  Icons/       Default.icon, the app icon (Icon Composer)
+  Resources/   Asset catalog
 myPantryTests/  Unit tests
 ```
 

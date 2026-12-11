@@ -8,6 +8,7 @@
 
 /* Begin PBXBuildFile section */
 		0B527E776D886C97BEC680F3 /* ProductSearchView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 18209DD962FEAE0F76DA7735 /* ProductSearchView.swift */; };
+		1CFB6AE9907387E300597652 /* Default.icon in Resources */ = {isa = PBXBuildFile; fileRef = 0EB6D783C462A134C8A2DA24 /* Default.icon */; };
 		2B104739FE616CA254A2A6A5 /* StoresView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6E7F0571D1B304F840F9B4FC /* StoresView.swift */; };
 		36FCB520BE0576C2D08E3381 /* PantryListView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 964406D091728A1F93C9F0DD /* PantryListView.swift */; };
 		3B07D2B894A1AD3F6EC4E566 /* ProductLookupService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4E9F4293AA91C6780249EDC2 /* ProductLookupService.swift */; };
@@ -21,7 +22,6 @@
 		81B76062731EFF180D29AD34 /* ItemCategory.swift in Sources */ = {isa = PBXBuildFile; fileRef = EE1D285F2687B74F3C390B96 /* ItemCategory.swift */; };
 		95F9EE050B48E89AAB48480B /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 54FE1E0EEEA6C37C3F2986F4 /* SettingsView.swift */; };
 		B979240FDD6C3B547C0D4D2A /* QuantityLevel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1D91E528FFC68BDE93A631E3 /* QuantityLevel.swift */; };
-		C7C95B08DA7574832E8360DE /* AppIcon.icon in Resources */ = {isa = PBXBuildFile; fileRef = 89076160733BD4A184803559 /* AppIcon.icon */; };
 		CFDEAF6B9B43139ED2B06ADA /* MyPantryApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = B6DC5356AB06D9D7C506EEDB /* MyPantryApp.swift */; };
 		D264AC1A6D71E20F379BBB19 /* StoreMonitor.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1FAAB5094E9499F44D60047 /* StoreMonitor.swift */; };
 		D7E01F904B44ED64BDCED8FB /* SampleData.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3CA5C0EF5A2FDF39328F4452 /* SampleData.swift */; };
@@ -41,6 +41,7 @@
 
 /* Begin PBXFileReference section */
 		014A66038ABCF160919BC856 /* PantryItem.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PantryItem.swift; sourceTree = "<group>"; };
+		0EB6D783C462A134C8A2DA24 /* Default.icon */ = {isa = PBXFileReference; lastKnownFileType = wrapper.icon; path = Default.icon; sourceTree = "<group>"; };
 		10E51ECFF66A13C1807CEDAC /* StoreReminder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StoreReminder.swift; sourceTree = "<group>"; };
 		11DB780D9182082953FAA0F2 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		14E61A11B26E9785CDC7467A /* myPantryTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = myPantryTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -55,7 +56,6 @@
 		54FE1E0EEEA6C37C3F2986F4 /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
 		627CA18430DC27367CFFD6BC /* QuantityPicker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QuantityPicker.swift; sourceTree = "<group>"; };
 		6E7F0571D1B304F840F9B4FC /* StoresView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StoresView.swift; sourceTree = "<group>"; };
-		89076160733BD4A184803559 /* AppIcon.icon */ = {isa = PBXFileReference; lastKnownFileType = wrapper.icon; path = AppIcon.icon; sourceTree = "<group>"; };
 		964406D091728A1F93C9F0DD /* PantryListView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PantryListView.swift; sourceTree = "<group>"; };
 		B1FAAB5094E9499F44D60047 /* StoreMonitor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StoreMonitor.swift; sourceTree = "<group>"; };
 		B6DC5356AB06D9D7C506EEDB /* MyPantryApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MyPantryApp.swift; sourceTree = "<group>"; };
@@ -90,7 +90,6 @@
 		34C29408875F2F1B2EA311C9 /* Resources */ = {
 			isa = PBXGroup;
 			children = (
-				89076160733BD4A184803559 /* AppIcon.icon */,
 				11DB780D9182082953FAA0F2 /* Assets.xcassets */,
 			);
 			path = Resources;
@@ -100,6 +99,7 @@
 			isa = PBXGroup;
 			children = (
 				B6DC5356AB06D9D7C506EEDB /* MyPantryApp.swift */,
+				E7818B43E250CD79DAC3552B /* Icons */,
 				FB528C1AC5B4ACBE07A23C08 /* Models */,
 				34C29408875F2F1B2EA311C9 /* Resources */,
 				0B42B43A8B299272B6EF9CFC /* Scanning */,
@@ -134,6 +134,14 @@
 				14E61A11B26E9785CDC7467A /* myPantryTests.xctest */,
 			);
 			name = Products;
+			sourceTree = "<group>";
+		};
+		E7818B43E250CD79DAC3552B /* Icons */ = {
+			isa = PBXGroup;
+			children = (
+				0EB6D783C462A134C8A2DA24 /* Default.icon */,
+			);
+			path = Icons;
 			sourceTree = "<group>";
 		};
 		F020E206344F7510E7C6367D = {
@@ -240,8 +248,8 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				C7C95B08DA7574832E8360DE /* AppIcon.icon in Resources */,
 				6816C3724F5A4F8D0800C331 /* Assets.xcassets in Resources */,
+				1CFB6AE9907387E300597652 /* Default.icon in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -311,7 +319,7 @@
 		1603CE612C3BA24E02B07FD2 /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
-				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_APPICON_NAME = Default;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				GENERATE_INFOPLIST_FILE = YES;
@@ -411,7 +419,7 @@
 		8BF996B7A488F4E9135F8362 /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
-				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_APPICON_NAME = Default;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				GENERATE_INFOPLIST_FILE = YES;
