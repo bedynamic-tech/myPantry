@@ -12,12 +12,14 @@ It is easy to come home with a third jar of cumin or a fourth box of spaghetti b
 - **Product matching.** A scanned barcode is looked up in [Open Food Facts](https://world.openfoodfacts.org), a free, open product database. A match fills in the name, brand, size, a suggested category and a product photo. Anything you typed is never overwritten.
 - **"You already have this."** Scanning a barcode that is already in your pantry shows the item and its quantity instead of adding a duplicate. This is the main in-store flow.
 - **Photos.** Take a picture with the camera or pick one from your library. Photos are resized and stored outside the main database.
-- **One-tap quantity.** Full, 3/4, 1/2, 1/4 or Empty. Items at 1/4 or below are flagged as running low.
-- **Search and filter.** The search field is phrased as "Do I have...?", and a toolbar toggle shows only items that are running low.
+- **One-tap quantity.** Full, 3/4, 1/2, 1/4 or Empty.
+- **Custom low level per item.** Each item has its own "Low at" level (3/4, 1/2, 1/4 or Empty, default 1/4). Rice might be low at 1/2 while a spice you rarely use is only low when empty.
+- **Store arrival reminders.** Save the stores you shop at (searched with Apple Maps). When you arrive at one, myPantry sends a notification listing items that are low or empty. It uses `CLMonitor` geofences, so it works with the app closed, but it needs location access set to "Always". Each item can opt out with "Remind me at stores", reminders are limited to one per store every 2 hours, and the Stores screen has a test button.
+- **Search and filter.** The search field is phrased as "Do I have...?", and the "Low" toolbar toggle shows only items that are running low.
 
 ## Tech
 
-- SwiftUI and SwiftData, iOS 18+
+- SwiftUI and SwiftData, iOS 26+
 - Swift 6 language mode
 - Swift Testing for unit tests
 - Project generated with [XcodeGen](https://github.com/yonaskolb/XcodeGen) from `project.yml`
@@ -44,9 +46,10 @@ The live barcode scanner needs a physical iPhone. In the simulator, the scan scr
 
 ```
 myPantry/
-  Models/      PantryItem (SwiftData), QuantityLevel, ItemCategory
+  Models/      PantryItem and GroceryStore (SwiftData), QuantityLevel, ItemCategory
   Views/       Pantry list, item editor, quantity picker
   Scanning/    Barcode scanner, camera picker, Open Food Facts lookup
+  Stores/      Saved stores, geofence monitoring, arrival notifications
   Resources/   Asset catalog
 myPantryTests/  Unit tests
 ```
@@ -58,7 +61,7 @@ myPantryTests/  Unit tests
 ## Ideas for later
 
 - Cloudflare Worker in front of product lookups, with caching and fallback sources
-- Shopping list built from items that are running low
+- Shopping list built from items that are running low, opened from the arrival notification
 - iCloud sync (CloudKit) so a household shares one pantry
 - Expiration dates and reminders
 - Home screen widget and a quick "Do I have this?" Siri shortcut

@@ -7,8 +7,10 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		2B104739FE616CA254A2A6A5 /* StoresView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6E7F0571D1B304F840F9B4FC /* StoresView.swift */; };
 		36FCB520BE0576C2D08E3381 /* PantryListView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 964406D091728A1F93C9F0DD /* PantryListView.swift */; };
 		3B07D2B894A1AD3F6EC4E566 /* ProductLookupService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4E9F4293AA91C6780249EDC2 /* ProductLookupService.swift */; };
+		472B4A07A75459C747F2FB47 /* GroceryStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2580D55F4171305ECB2781AE /* GroceryStore.swift */; };
 		48B53BCE70CB5D7DE3F2CDAF /* QuantityPicker.swift in Sources */ = {isa = PBXBuildFile; fileRef = 627CA18430DC27367CFFD6BC /* QuantityPicker.swift */; };
 		58E55C255C633F839C8C9859 /* CameraPicker.swift in Sources */ = {isa = PBXBuildFile; fileRef = 272C08F6782CE0625F93D56D /* CameraPicker.swift */; };
 		6816C3724F5A4F8D0800C331 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 11DB780D9182082953FAA0F2 /* Assets.xcassets */; };
@@ -18,7 +20,9 @@
 		81B76062731EFF180D29AD34 /* ItemCategory.swift in Sources */ = {isa = PBXBuildFile; fileRef = EE1D285F2687B74F3C390B96 /* ItemCategory.swift */; };
 		B979240FDD6C3B547C0D4D2A /* QuantityLevel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1D91E528FFC68BDE93A631E3 /* QuantityLevel.swift */; };
 		CFDEAF6B9B43139ED2B06ADA /* MyPantryApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = B6DC5356AB06D9D7C506EEDB /* MyPantryApp.swift */; };
+		D264AC1A6D71E20F379BBB19 /* StoreMonitor.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1FAAB5094E9499F44D60047 /* StoreMonitor.swift */; };
 		E2272865E6293CEB91C51B72 /* ItemEditorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 496FEA0F960F96113598BAB7 /* ItemEditorView.swift */; };
+		E7BEC7590322FC7E84ECDAF4 /* StoreReminder.swift in Sources */ = {isa = PBXBuildFile; fileRef = 10E51ECFF66A13C1807CEDAC /* StoreReminder.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -33,15 +37,19 @@
 
 /* Begin PBXFileReference section */
 		014A66038ABCF160919BC856 /* PantryItem.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PantryItem.swift; sourceTree = "<group>"; };
+		10E51ECFF66A13C1807CEDAC /* StoreReminder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StoreReminder.swift; sourceTree = "<group>"; };
 		11DB780D9182082953FAA0F2 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		14E61A11B26E9785CDC7467A /* myPantryTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = myPantryTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		1D91E528FFC68BDE93A631E3 /* QuantityLevel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QuantityLevel.swift; sourceTree = "<group>"; };
+		2580D55F4171305ECB2781AE /* GroceryStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GroceryStore.swift; sourceTree = "<group>"; };
 		272C08F6782CE0625F93D56D /* CameraPicker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CameraPicker.swift; sourceTree = "<group>"; };
 		28B823D20909BDA85827C77A /* BarcodeScannerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BarcodeScannerView.swift; sourceTree = "<group>"; };
 		496FEA0F960F96113598BAB7 /* ItemEditorView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ItemEditorView.swift; sourceTree = "<group>"; };
 		4E9F4293AA91C6780249EDC2 /* ProductLookupService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProductLookupService.swift; sourceTree = "<group>"; };
 		627CA18430DC27367CFFD6BC /* QuantityPicker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QuantityPicker.swift; sourceTree = "<group>"; };
+		6E7F0571D1B304F840F9B4FC /* StoresView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StoresView.swift; sourceTree = "<group>"; };
 		964406D091728A1F93C9F0DD /* PantryListView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PantryListView.swift; sourceTree = "<group>"; };
+		B1FAAB5094E9499F44D60047 /* StoreMonitor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StoreMonitor.swift; sourceTree = "<group>"; };
 		B6DC5356AB06D9D7C506EEDB /* MyPantryApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MyPantryApp.swift; sourceTree = "<group>"; };
 		BD04C247D3625C9B353A7280 /* MyPantryTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MyPantryTests.swift; sourceTree = "<group>"; };
 		EE1D285F2687B74F3C390B96 /* ItemCategory.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ItemCategory.swift; sourceTree = "<group>"; };
@@ -84,9 +92,20 @@
 				FB528C1AC5B4ACBE07A23C08 /* Models */,
 				34C29408875F2F1B2EA311C9 /* Resources */,
 				0B42B43A8B299272B6EF9CFC /* Scanning */,
+				59C06093451818C3D5BBD94A /* Stores */,
 				0E5931B531F5E0017C5A0FD5 /* Views */,
 			);
 			path = myPantry;
+			sourceTree = "<group>";
+		};
+		59C06093451818C3D5BBD94A /* Stores */ = {
+			isa = PBXGroup;
+			children = (
+				B1FAAB5094E9499F44D60047 /* StoreMonitor.swift */,
+				10E51ECFF66A13C1807CEDAC /* StoreReminder.swift */,
+				6E7F0571D1B304F840F9B4FC /* StoresView.swift */,
+			);
+			path = Stores;
 			sourceTree = "<group>";
 		};
 		A2D94F18C15A8F17DFC7275C /* myPantryTests */ = {
@@ -118,6 +137,7 @@
 		FB528C1AC5B4ACBE07A23C08 /* Models */ = {
 			isa = PBXGroup;
 			children = (
+				2580D55F4171305ECB2781AE /* GroceryStore.swift */,
 				EE1D285F2687B74F3C390B96 /* ItemCategory.swift */,
 				014A66038ABCF160919BC856 /* PantryItem.swift */,
 				1D91E528FFC68BDE93A631E3 /* QuantityLevel.swift */,
@@ -229,6 +249,7 @@
 			files = (
 				6C01992FD13A4B2FF90BEBE7 /* BarcodeScannerView.swift in Sources */,
 				58E55C255C633F839C8C9859 /* CameraPicker.swift in Sources */,
+				472B4A07A75459C747F2FB47 /* GroceryStore.swift in Sources */,
 				81B76062731EFF180D29AD34 /* ItemCategory.swift in Sources */,
 				E2272865E6293CEB91C51B72 /* ItemEditorView.swift in Sources */,
 				CFDEAF6B9B43139ED2B06ADA /* MyPantryApp.swift in Sources */,
@@ -237,6 +258,9 @@
 				3B07D2B894A1AD3F6EC4E566 /* ProductLookupService.swift in Sources */,
 				B979240FDD6C3B547C0D4D2A /* QuantityLevel.swift in Sources */,
 				48B53BCE70CB5D7DE3F2CDAF /* QuantityPicker.swift in Sources */,
+				D264AC1A6D71E20F379BBB19 /* StoreMonitor.swift in Sources */,
+				E7BEC7590322FC7E84ECDAF4 /* StoreReminder.swift in Sources */,
+				2B104739FE616CA254A2A6A5 /* StoresView.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -277,6 +301,8 @@
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_CFBundleDisplayName = myPantry;
 				INFOPLIST_KEY_NSCameraUsageDescription = "myPantry uses the camera to scan barcodes and take photos of your items.";
+				INFOPLIST_KEY_NSLocationAlwaysAndWhenInUseUsageDescription = "myPantry checks when you arrive at a saved store so it can remind you about items that are running low, even when the app is closed.";
+				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "myPantry uses your location to find nearby stores and remind you about low items when you arrive.";
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
 				LD_RUNPATH_SEARCH_PATHS = (
@@ -337,7 +363,7 @@
 				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
-				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
 				MARKETING_VERSION = 0.1.0;
 				MTL_ENABLE_DEBUG_INFO = NO;
 				MTL_FAST_MATH = YES;
@@ -375,6 +401,8 @@
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_CFBundleDisplayName = myPantry;
 				INFOPLIST_KEY_NSCameraUsageDescription = "myPantry uses the camera to scan barcodes and take photos of your items.";
+				INFOPLIST_KEY_NSLocationAlwaysAndWhenInUseUsageDescription = "myPantry checks when you arrive at a saved store so it can remind you about items that are running low, even when the app is closed.";
+				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "myPantry uses your location to find nearby stores and remind you about low items when you arrive.";
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
 				LD_RUNPATH_SEARCH_PATHS = (
@@ -441,7 +469,7 @@
 				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
-				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
 				MARKETING_VERSION = 0.1.0;
 				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
 				MTL_FAST_MATH = YES;

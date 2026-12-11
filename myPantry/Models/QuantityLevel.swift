@@ -31,5 +31,11 @@ enum QuantityLevel: String, CaseIterable, Identifiable, Codable, Sendable {
         }
     }
 
-    var isLow: Bool { self == .quarter || self == .empty }
+    /// Levels that make sense as an item's "low" point.
+    static let lowThresholdChoices: [QuantityLevel] = [.threeQuarters, .half, .quarter, .empty]
+
+    /// Whether this level counts as low for an item whose low level is `threshold`.
+    func isLow(threshold: QuantityLevel = .quarter) -> Bool {
+        fraction <= threshold.fraction
+    }
 }

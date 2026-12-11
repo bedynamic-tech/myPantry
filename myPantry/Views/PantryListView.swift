@@ -11,6 +11,7 @@ struct PantryListView: View {
     @State private var isScanning = false
     @State private var editorRoute: EditorRoute?
     @State private var scanResult: PantryItem?
+    @State private var showStores = false
 
     var body: some View {
         NavigationStack {
@@ -21,6 +22,8 @@ struct PantryListView: View {
                         systemImage: "cabinet",
                         description: Text("Scan a barcode or tap + to add your first item.")
                     )
+                } else if filteredItems.isEmpty && showLowOnly && searchText.isEmpty {
+                    ContentUnavailableView("Nothing is running low", systemImage: "checkmark.circle")
                 } else if filteredItems.isEmpty {
                     ContentUnavailableView.search(text: searchText)
                 }
@@ -41,11 +44,15 @@ struct PantryListView: View {
             }
             .searchable(text: $searchText, prompt: "Do I have...?")
             .toolbar {
-                ToolbarItem(placement: .topBarLeading) {
+                ToolbarItemGroup(placement: .topBarLeading) {
+                    Button { showStores = true } label: {
+                        Label("Stores", systemImage: "storefront")
+                    }
                     Toggle(isOn: $showLowOnly) {
-                        Label("Running low", systemImage: "exclamationmark.circle")
+                        Text("Low")
                     }
                     .toggleStyle(.button)
+                    .accessibilityHint("Shows only items that are running low")
                 }
                 ToolbarItemGroup(placement: .topBarTrailing) {
                     Button { isScanning = true } label: {
@@ -61,6 +68,9 @@ struct PantryListView: View {
             }
             .sheet(item: $editorRoute) { route in
                 NavigationStack { ItemEditorView(mode: route.mode) }
+            }
+            .sheet(isPresented: $showStores) {
+                StoresView()
             }
             .sheet(item: $scanResult) { item in
                 AlreadyHaveItView(item: item)
@@ -127,7 +137,7 @@ struct PantryItemRow: View {
                     .foregroundStyle(item.isRunningLow ? .orange : .secondary)
             }
             Spacer()
-            QuantityGauge(level: item.quantity)
+            QuantityGauge(level: item.quantity, isLow: item.isRunningLow)
                 .frame(width: 14, height: 32)
         }
         .accessibilityElement(children: .combine)
@@ -155,13 +165,14 @@ struct ItemThumbnail: View {
 /// A small vertical "jar" showing how full an item is.
 struct QuantityGauge: View {
     let level: QuantityLevel
+    var isLow: Bool
 
     var body: some View {
         GeometryReader { geo in
             ZStack(alignment: .bottom) {
                 Capsule().stroke(.secondary.opacity(0.5), lineWidth: 1)
                 Capsule()
-                    .fill(level.isLow ? Color.orange : Color.accentColor)
+                    .fill(isLow ? Color.orange : Color.accentColor)
                     .frame(height: geo.size.height * level.fraction)
             }
         }

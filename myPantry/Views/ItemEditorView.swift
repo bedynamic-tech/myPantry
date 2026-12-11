@@ -18,6 +18,8 @@ struct ItemEditorView: View {
     @State private var name = ""
     @State private var category: ItemCategory = .other
     @State private var quantity: QuantityLevel = .full
+    @State private var lowThreshold: QuantityLevel = .quarter
+    @State private var remindAtStores = true
     @State private var barcode = ""
     @State private var notes = ""
     @State private var photoData: Data?
@@ -71,6 +73,19 @@ struct ItemEditorView: View {
 
             Section("How much is left?") {
                 QuantityPicker(selection: $quantity)
+            }
+
+            Section {
+                Picker("Low at", selection: $lowThreshold) {
+                    ForEach(QuantityLevel.lowThresholdChoices) { Text($0.label).tag($0) }
+                }
+                Toggle("Remind me at stores", isOn: $remindAtStores)
+            } header: {
+                Text("Running Low")
+            } footer: {
+                Text(lowThreshold == .empty
+                     ? "Counts as low only when it is empty."
+                     : "Counts as low at \(lowThreshold.label) or less.")
             }
 
             Section {
@@ -168,6 +183,8 @@ struct ItemEditorView: View {
             name = item.name
             category = item.category
             quantity = item.quantity
+            lowThreshold = item.lowThreshold
+            remindAtStores = item.remindAtStores
             barcode = item.barcode ?? ""
             notes = item.notes
             photoData = item.photoData
@@ -207,7 +224,9 @@ struct ItemEditorView: View {
                 quantity: quantity,
                 barcode: trimmedBarcode.isEmpty ? nil : trimmedBarcode,
                 notes: notes,
-                photoData: photoData
+                photoData: photoData,
+                lowThreshold: lowThreshold,
+                remindAtStores: remindAtStores
             )
             context.insert(item)
         case .edit(let item):
@@ -217,6 +236,8 @@ struct ItemEditorView: View {
             item.barcode = trimmedBarcode.isEmpty ? nil : trimmedBarcode
             item.notes = notes
             item.photoData = photoData
+            item.lowThreshold = lowThreshold
+            item.remindAtStores = remindAtStores
             item.updatedAt = .now
         }
         dismiss()
@@ -225,5 +246,5 @@ struct ItemEditorView: View {
 
 #Preview("New") {
     NavigationStack { ItemEditorView(mode: .new(barcode: nil)) }
-        .modelContainer(for: PantryItem.self, inMemory: true)
+        .modelContainer(for: [PantryItem.self, GroceryStore.self], inMemory: true)
 }

@@ -4,11 +4,18 @@ import SwiftData
 @testable import myPantry
 
 struct QuantityLevelTests {
-    @Test func lowLevels() {
-        #expect(QuantityLevel.quarter.isLow)
-        #expect(QuantityLevel.empty.isLow)
-        #expect(!QuantityLevel.half.isLow)
-        #expect(!QuantityLevel.full.isLow)
+    @Test func defaultLowLevel() {
+        #expect(QuantityLevel.quarter.isLow())
+        #expect(QuantityLevel.empty.isLow())
+        #expect(!QuantityLevel.half.isLow())
+        #expect(!QuantityLevel.full.isLow())
+    }
+
+    @Test func customLowLevel() {
+        #expect(QuantityLevel.half.isLow(threshold: .half))
+        #expect(!QuantityLevel.threeQuarters.isLow(threshold: .half))
+        #expect(!QuantityLevel.quarter.isLow(threshold: .empty))
+        #expect(QuantityLevel.empty.isLow(threshold: .empty))
     }
 
     @Test func fractionsDescend() {
@@ -31,6 +38,40 @@ struct BarcodeMatchTests {
         #expect(PantryItem.matching(barcode: "0123456789012", in: context)?.name == "Cumin")
         #expect(PantryItem.matching(barcode: "999", in: context) == nil)
         #expect(PantryItem.matching(barcode: "  ", in: context) == nil)
+    }
+}
+
+@MainActor
+struct ItemsToBuyTests {
+    @Test func usesPerItemThresholdAndOptOut() throws {
+        let container = try ModelContainer(
+            for: PantryItem.self, GroceryStore.self,
+            configurations: ModelConfiguration(isStoredInMemoryOnly: true)
+        )
+        let context = container.mainContext
+        context.insert(PantryItem(name: "Rice", quantity: .half, lowThreshold: .half))
+        context.insert(PantryItem(name: "Cumin", quantity: .half))
+        context.insert(PantryItem(name: "Flour", quantity: .empty))
+        context.insert(PantryItem(name: "Saffron", quantity: .empty, remindAtStores: false))
+
+        #expect(PantryItem.itemsToBuy(in: context).map(\.name) == ["Flour", "Rice"])
+    }
+}
+
+struct StoreReminderTests {
+    @Test func noReminderWhenNothingIsLow() {
+        #expect(StoreReminder.content(storeName: "Kroger", itemNames: []) == nil)
+    }
+
+    @Test func listsItems() throws {
+        let text = try #require(StoreReminder.content(storeName: "Kroger", itemNames: ["Cumin", "Rice"]))
+        #expect(text.title == "At Kroger")
+        #expect(text.body == "You're low on Cumin and Rice.")
+    }
+
+    @Test func truncatesLongLists() throws {
+        let text = try #require(StoreReminder.content(storeName: "Costco", itemNames: ["A", "B", "C", "D", "E", "F"]))
+        #expect(text.body == "You're low on A, B, C, D, and 2 more.")
     }
 }
 

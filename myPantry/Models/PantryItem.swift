@@ -10,6 +10,12 @@ final class PantryItem {
     var barcode: String?
     var notes: String
 
+    /// The item counts as running low at or below this level. Defaults to 1/4.
+    var lowThresholdRaw: String = QuantityLevel.quarter.rawValue
+
+    /// Include this item in arrival reminders at saved stores when it is low.
+    var remindAtStores: Bool = true
+
     /// JPEG data for the item's photo. Stored outside the database file to keep it small.
     @Attribute(.externalStorage)
     var photoData: Data?
@@ -23,7 +29,9 @@ final class PantryItem {
         quantity: QuantityLevel = .full,
         barcode: String? = nil,
         notes: String = "",
-        photoData: Data? = nil
+        photoData: Data? = nil,
+        lowThreshold: QuantityLevel = .quarter,
+        remindAtStores: Bool = true
     ) {
         self.name = name
         self.categoryRaw = category.rawValue
@@ -31,6 +39,8 @@ final class PantryItem {
         self.barcode = barcode
         self.notes = notes
         self.photoData = photoData
+        self.lowThresholdRaw = lowThreshold.rawValue
+        self.remindAtStores = remindAtStores
         self.createdAt = .now
         self.updatedAt = .now
     }
@@ -48,11 +58,25 @@ final class PantryItem {
         }
     }
 
-    /// True when the item is gone or nearly gone, so it is worth buying.
-    var isRunningLow: Bool { quantity.isLow }
+    var lowThreshold: QuantityLevel {
+        get { QuantityLevel(rawValue: lowThresholdRaw) ?? .quarter }
+        set { lowThresholdRaw = newValue.rawValue }
+    }
+
+    /// True when the item is at or below its low level, so it is worth buying.
+    var isRunningLow: Bool { quantity.isLow(threshold: lowThreshold) }
 }
 
 extension PantryItem {
+    /// Items that are low and opted in to store reminders, sorted by name.
+    static func itemsToBuy(in context: ModelContext) -> [PantryItem] {
+        let descriptor = FetchDescriptor<PantryItem>(
+            predicate: #Predicate { $0.remindAtStores },
+            sortBy: [SortDescriptor(\.name)]
+        )
+        return ((try? context.fetch(descriptor)) ?? []).filter(\.isRunningLow)
+    }
+
     /// Finds the item with a matching barcode, if one has been saved.
     static func matching(barcode: String, in context: ModelContext) -> PantryItem? {
         let code = barcode.trimmingCharacters(in: .whitespacesAndNewlines)

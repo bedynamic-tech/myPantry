@@ -1,0 +1,208 @@
+import SwiftUI
+import SwiftData
+import MapKit
+import CoreLocation
+
+/// Lists the stores the user shops at and the permissions arrival reminders need.
+struct StoresView: View {
+    @Environment(\.modelContext) private var context
+    @Environment(\.dismiss) private var dismiss
+    @Environment(StoreMonitor.self) private var monitor
+    @Query(sort: \GroceryStore.name) private var stores: [GroceryStore]
+    @State private var showAdd = false
+    @State private var testSent = false
+
+    var body: some View {
+        NavigationStack {
+            List {
+                Section {
+                    Text("When you arrive at one of these stores, myPantry sends a notification listing items that are low or empty.")
+                        .font(.callout)
+                        .foregroundStyle(.secondary)
+                    permissionRow
+                }
+
+                Section("Your Stores") {
+                    if stores.isEmpty {
+                        Text("No stores yet. Tap + to add where you shop.")
+                            .foregroundStyle(.secondary)
+                    }
+                    ForEach(stores) { store in
+                        StoreRow(store: store) { Task { await monitor.sync() } }
+                    }
+                    .onDelete(perform: delete)
+                }
+
+                if !stores.isEmpty {
+                    Section {
+                        Button("Send Test Notification") { Task { await sendTest() } }
+                    } footer: {
+                        Text(testSent
+                             ? "Sent. If nothing appeared, check notification settings or mark an item as low first."
+                             : "Shows the reminder you would get at \(stores.first?.name ?? "a store") right now.")
+                    }
+                }
+            }
+            .navigationTitle("Stores")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Done") { dismiss() }
+                }
+                ToolbarItem(placement: .primaryAction) {
+                    Button { showAdd = true } label: { Label("Add Store", systemImage: "plus") }
+                        .disabled(stores.count >= StoreMonitor.maxStores)
+                }
+            }
+            .sheet(isPresented: $showAdd) {
+                AddStoreView { Task { await monitor.sync() } }
+            }
+        }
+    }
+
+    @ViewBuilder
+    private var permissionRow: some View {
+        switch monitor.authorization {
+        case .authorizedAlways:
+            Label("Location access: Always", systemImage: "checkmark.circle.fill")
+                .foregroundStyle(.green)
+        case .notDetermined, .authorizedWhenInUse:
+            Button {
+                monitor.requestAccess()
+                Task { await StoreReminder.requestAuthorization() }
+            } label: {
+                Label("Allow location \"Always\" for arrival reminders", systemImage: "location")
+            }
+        default:
+            Button {
+                if let url = URL(string: UIApplication.openSettingsURLString) {
+                    UIApplication.shared.open(url)
+                }
+            } label: {
+                Label("Location is off. Open Settings to allow \"Always\".", systemImage: "location.slash")
+            }
+            .foregroundStyle(.orange)
+        }
+    }
+
+    private func delete(_ offsets: IndexSet) {
+        for index in offsets { context.delete(stores[index]) }
+        try? context.save()
+        Task { await monitor.sync() }
+    }
+
+    private func sendTest() async {
+        await StoreReminder.requestAuthorization()
+        let names = PantryItem.itemsToBuy(in: context).map(\.name)
+        await StoreReminder.send(
+            storeName: stores.first?.name ?? "the store",
+            itemNames: names.isEmpty ? ["(nothing is low right now)"] : names,
+            identifier: "test-reminder"
+        )
+        testSent = true
+    }
+}
+
+private struct StoreRow: View {
+    @Bindable var store: GroceryStore
+    var onChange: () -> Void
+
+    var body: some View {
+        Toggle(isOn: $store.remindersEnabled) {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(store.name)
+                if !store.address.isEmpty {
+                    Text(store.address).font(.caption).foregroundStyle(.secondary)
+                }
+            }
+        }
+        .onChange(of: store.remindersEnabled) { onChange() }
+    }
+}
+
+/// Search Apple Maps for a store and save it.
+struct AddStoreView: View {
+    var onSave: () -> Void
+
+    @Environment(\.modelContext) private var context
+    @Environment(\.dismiss) private var dismiss
+    @State private var query = ""
+    @State private var results: [MKMapItem] = []
+    @State private var isSearching = false
+    @State private var position: MapCameraPosition = .userLocation(fallback: .automatic)
+
+    var body: some View {
+        NavigationStack {
+            VStack(spacing: 0) {
+                Map(position: $position) {
+                    UserAnnotation()
+                    ForEach(results, id: \.self) { item in
+                        Marker(item.name ?? "Store", coordinate: item.location.coordinate)
+                    }
+                }
+                .frame(height: 220)
+
+                List(results, id: \.self) { item in
+                    Button { save(item) } label: {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(item.name ?? "Unnamed").foregroundStyle(.primary)
+                            Text(address(of: item)).font(.caption).foregroundStyle(.secondary)
+                        }
+                    }
+                }
+                .overlay {
+                    if isSearching {
+                        ProgressView()
+                    } else if results.isEmpty {
+                        ContentUnavailableView(
+                            "Find a store",
+                            systemImage: "storefront",
+                            description: Text("Search for the grocery stores you shop at, like \"Kroger\" or \"Costco\".")
+                        )
+                    }
+                }
+            }
+            .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .always), prompt: "Store name or address")
+            .onSubmit(of: .search) { Task { await search() } }
+            .navigationTitle("Add Store")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("Cancel") { dismiss() }
+                }
+            }
+        }
+    }
+
+    private func search() async {
+        let trimmed = query.trimmingCharacters(in: .whitespaces)
+        guard !trimmed.isEmpty else { return }
+        isSearching = true
+        defer { isSearching = false }
+        let request = MKLocalSearch.Request()
+        request.naturalLanguageQuery = trimmed
+        request.resultTypes = .pointOfInterest
+        if let location = CLLocationManager().location {
+            request.region = MKCoordinateRegion(center: location.coordinate, latitudinalMeters: 30_000, longitudinalMeters: 30_000)
+        }
+        let response = try? await MKLocalSearch(request: request).start()
+        results = response?.mapItems ?? []
+        if !results.isEmpty { position = .automatic }
+    }
+
+    private func address(of item: MKMapItem) -> String {
+        item.address?.shortAddress ?? item.address?.fullAddress ?? ""
+    }
+
+    private func save(_ item: MKMapItem) {
+        let store = GroceryStore(
+            name: item.name ?? "Store",
+            address: address(of: item),
+            coordinate: item.location.coordinate
+        )
+        context.insert(store)
+        try? context.save()
+        onSave()
+        dismiss()
+    }
+}
