@@ -49,7 +49,7 @@ struct PantryListView: View {
                         Label("Stores", systemImage: "storefront")
                     }
                     Toggle(isOn: $showLowOnly) {
-                        Text("Low")
+                        Label("Running low", systemImage: "exclamationmark.circle")
                     }
                     .toggleStyle(.button)
                     .accessibilityHint("Shows only items that are running low")
