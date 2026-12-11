@@ -54,7 +54,7 @@ myPantry/
   Views/       Pantry list, item editor, quantity picker
   Scanning/    Barcode scanner, camera picker, Open Food Facts lookup
   Stores/      Saved stores, geofence monitoring, arrival notifications
-  Resources/   Asset catalog
+  Resources/   Asset catalog and AppIcon.icon (Icon Composer)
 myPantryTests/  Unit tests
 ```
 
@@ -69,4 +69,4 @@ myPantryTests/  Unit tests
 - iCloud sync (CloudKit) so a household shares one pantry
 - Expiration dates and reminders
 - Home screen widget and a quick "Do I have this?" Siri shortcut
-- App icon
+

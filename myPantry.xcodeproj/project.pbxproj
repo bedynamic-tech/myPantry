@@ -21,6 +21,7 @@
 		81B76062731EFF180D29AD34 /* ItemCategory.swift in Sources */ = {isa = PBXBuildFile; fileRef = EE1D285F2687B74F3C390B96 /* ItemCategory.swift */; };
 		95F9EE050B48E89AAB48480B /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 54FE1E0EEEA6C37C3F2986F4 /* SettingsView.swift */; };
 		B979240FDD6C3B547C0D4D2A /* QuantityLevel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1D91E528FFC68BDE93A631E3 /* QuantityLevel.swift */; };
+		C7C95B08DA7574832E8360DE /* AppIcon.icon in Resources */ = {isa = PBXBuildFile; fileRef = 89076160733BD4A184803559 /* AppIcon.icon */; };
 		CFDEAF6B9B43139ED2B06ADA /* MyPantryApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = B6DC5356AB06D9D7C506EEDB /* MyPantryApp.swift */; };
 		D264AC1A6D71E20F379BBB19 /* StoreMonitor.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1FAAB5094E9499F44D60047 /* StoreMonitor.swift */; };
 		D7E01F904B44ED64BDCED8FB /* SampleData.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3CA5C0EF5A2FDF39328F4452 /* SampleData.swift */; };
@@ -54,6 +55,7 @@
 		54FE1E0EEEA6C37C3F2986F4 /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
 		627CA18430DC27367CFFD6BC /* QuantityPicker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QuantityPicker.swift; sourceTree = "<group>"; };
 		6E7F0571D1B304F840F9B4FC /* StoresView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StoresView.swift; sourceTree = "<group>"; };
+		89076160733BD4A184803559 /* AppIcon.icon */ = {isa = PBXFileReference; lastKnownFileType = wrapper.icon; path = AppIcon.icon; sourceTree = "<group>"; };
 		964406D091728A1F93C9F0DD /* PantryListView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PantryListView.swift; sourceTree = "<group>"; };
 		B1FAAB5094E9499F44D60047 /* StoreMonitor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StoreMonitor.swift; sourceTree = "<group>"; };
 		B6DC5356AB06D9D7C506EEDB /* MyPantryApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MyPantryApp.swift; sourceTree = "<group>"; };
@@ -88,6 +90,7 @@
 		34C29408875F2F1B2EA311C9 /* Resources */ = {
 			isa = PBXGroup;
 			children = (
+				89076160733BD4A184803559 /* AppIcon.icon */,
 				11DB780D9182082953FAA0F2 /* Assets.xcassets */,
 			);
 			path = Resources;
@@ -237,6 +240,7 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				C7C95B08DA7574832E8360DE /* AppIcon.icon in Resources */,
 				6816C3724F5A4F8D0800C331 /* Assets.xcassets in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;

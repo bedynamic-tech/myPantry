@@ -1,0 +1,99 @@
+{
+  "fill" : {
+    "automatic-gradient" : "srgb:0.27338,0.53333,0.32063,1.00000"
+  },
+  "groups" : [
+    {
+      "blur-material" : null,
+      "layers" : [
+        {
+          "image-name" : "05-basket-front.svg",
+          "name" : "05-basket-front"
+        },
+        {
+          "image-name" : "04-carrots 2.svg",
+          "name" : "04-carrots 2",
+          "position" : {
+            "scale" : 0.85,
+            "translation-in-points" : [
+              232,
+              155
+            ]
+          }
+        },
+        {
+          "image-name" : "04-carrots 2.svg",
+          "name" : "04-carrots 2",
+          "position" : {
+            "scale" : 1,
+            "translation-in-points" : [
+              268,
+              92
+            ]
+          }
+        },
+        {
+          "image-name" : "04-carrots 2.svg",
+          "name" : "04-carrots 2",
+          "position" : {
+            "scale" : 1,
+            "translation-in-points" : [
+              183,
+              156
+            ]
+          }
+        },
+        {
+          "image-name" : "03-spice-jar.svg",
+          "name" : "03-spice-jar",
+          "position" : {
+            "scale" : 1,
+            "translation-in-points" : [
+              -228,
+              36
+            ]
+          }
+        },
+        {
+          "image-name" : "02-pasta-box.svg",
+          "name" : "02-pasta-box",
+          "position" : {
+            "scale" : 1,
+            "translation-in-points" : [
+              -5,
+              52
+            ]
+          }
+        },
+        {
+          "image-name" : "01-basket-back.svg",
+          "name" : "01-basket-back"
+        }
+      ],
+      "lighting" : "individual",
+      "name" : "Basket",
+      "position" : {
+        "scale" : 0.97,
+        "translation-in-points" : [
+          0,
+          0
+        ]
+      },
+      "shadow" : {
+        "kind" : "layer-color",
+        "opacity" : 0.5
+      },
+      "specular" : true,
+      "translucency" : {
+        "enabled" : true,
+        "value" : 0.25
+      }
+    }
+  ],
+  "supported-platforms" : {
+    "circles" : [
+      "watchOS"
+    ],
+    "squares" : "shared"
+  }
+}
