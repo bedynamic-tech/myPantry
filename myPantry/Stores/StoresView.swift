@@ -1,13 +1,22 @@
 import SwiftUI
-import SwiftData
+import CoreData
 import MapKit
 import CoreLocation
 
 /// Lists the stores the user shops at and the permissions arrival reminders need.
 struct StoresView: View {
-    @Environment(\.modelContext) private var context
+    let pantry: Pantry
+    @Environment(\.managedObjectContext) private var context
     @Environment(StoreMonitor.self) private var monitor
-    @Query(sort: \GroceryStore.name) private var stores: [GroceryStore]
+    @FetchRequest private var stores: FetchedResults<GroceryStore>
+
+    init(pantry: Pantry) {
+        self.pantry = pantry
+        _stores = FetchRequest(
+            sortDescriptors: [NSSortDescriptor(key: "name", ascending: true, selector: #selector(NSString.localizedCaseInsensitiveCompare(_:)))],
+            predicate: NSPredicate(format: "pantry == %@", pantry)
+        )
+    }
     @State private var showAdd = false
     @State private var testSent = false
 
@@ -50,7 +59,7 @@ struct StoresView: View {
                 }
             }
             .sheet(isPresented: $showAdd) {
-                AddStoreView { Task { await monitor.sync() } }
+                AddStoreView(pantry: pantry) { Task { await monitor.sync() } }
             }
     }
 
@@ -87,7 +96,7 @@ struct StoresView: View {
 
     private func sendTest() async {
         await StoreReminder.requestAuthorization()
-        let names = PantryItem.itemsToBuy(at: stores.first, in: context).map(\.reminderName)
+        let names = PantryItem.itemsToBuy(in: pantry, at: stores.first).map(\.reminderName)
         await StoreReminder.send(
             storeName: stores.first?.name ?? "the store",
             itemNames: names.isEmpty ? ["(nothing is low right now)"] : names,
@@ -98,7 +107,8 @@ struct StoresView: View {
 }
 
 private struct StoreRow: View {
-    @Bindable var store: GroceryStore
+    @ObservedObject var store: GroceryStore
+    @Environment(\.managedObjectContext) private var context
     var onChange: () -> Void
 
     var body: some View {
@@ -110,15 +120,19 @@ private struct StoreRow: View {
                 }
             }
         }
-        .onChange(of: store.remindersEnabled) { onChange() }
+        .onChange(of: store.remindersEnabled) {
+            try? context.save()
+            onChange()
+        }
     }
 }
 
 /// Search Apple Maps for a store and save it.
 struct AddStoreView: View {
+    let pantry: Pantry
     var onSave: () -> Void
 
-    @Environment(\.modelContext) private var context
+    @Environment(\.managedObjectContext) private var context
     @Environment(\.dismiss) private var dismiss
     @State private var query = ""
     @State private var results: [MKMapItem] = []
@@ -189,12 +203,13 @@ struct AddStoreView: View {
     }
 
     private func save(_ item: MKMapItem) {
-        let store = GroceryStore(
+        GroceryStore(
+            context: context,
             name: item.name ?? "Store",
             address: address(of: item),
-            coordinate: item.location.coordinate
+            coordinate: item.location.coordinate,
+            pantry: pantry
         )
-        context.insert(store)
         try? context.save()
         onSave()
         dismiss()

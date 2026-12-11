@@ -1,5 +1,6 @@
 import SwiftUI
-import SwiftData
+import CoreData
+import CloudKit
 
 /// How each row on the main list shows the amount left.
 enum QuantityDisplay: String, CaseIterable, Identifiable {
@@ -20,12 +21,21 @@ enum QuantityDisplay: String, CaseIterable, Identifiable {
 
 struct SettingsView: View {
     @Environment(\.dismiss) private var dismiss
+    @Environment(PantrySession.self) private var session
+    @Environment(PremiumAccess.self) private var premium
     @AppStorage(QuantityDisplay.storageKey) private var display: QuantityDisplay = .level
-    @Query private var stores: [GroceryStore]
+    @State private var share: CKShare?
+    @State private var showSharingManager = false
+    @State private var confirmDelete = false
+
+    private var pantry: Pantry { session.activePantry }
+    private var persistence: PersistenceController { session.persistence }
 
     var body: some View {
         NavigationStack {
             Form {
+                pantrySection
+
                 Section {
                     Picker("Show Amount As", selection: $display) {
                         ForEach(QuantityDisplay.allCases) { Text($0.label).tag($0) }
@@ -41,10 +51,10 @@ struct SettingsView: View {
 
                 Section {
                     NavigationLink {
-                        StoresView()
+                        StoresView(pantry: pantry)
                     } label: {
                         LabeledContent {
-                            Text(stores.isEmpty ? "None" : "\(stores.count)")
+                            Text(pantry.stores.isEmpty ? "None" : "\(pantry.stores.count)")
                         } label: {
                             Label("Stores", systemImage: "storefront")
                         }
@@ -52,7 +62,7 @@ struct SettingsView: View {
                 } header: {
                     Text("Store Reminders")
                 } footer: {
-                    Text("Get a notification about low items when you arrive at a store you shop at.")
+                    Text("Get a notification about low items in \(pantry.name) when you arrive at a store you shop at.")
                 }
 
                 Section {
@@ -66,6 +76,79 @@ struct SettingsView: View {
                     Button("Done") { dismiss() }
                 }
             }
+            .task(id: pantry.objectID) { share = persistence.existingShare(for: pantry) }
+            .sheet(isPresented: $showSharingManager, onDismiss: {
+                share = persistence.existingShare(for: pantry)
+                session.refresh()
+            }) {
+                if let share {
+                    CloudSharingView(share: share, title: pantry.name)
+                        .ignoresSafeArea()
+                }
+            }
+            .confirmationDialog("Delete \(pantry.name)?", isPresented: $confirmDelete, titleVisibility: .visible) {
+                Button("Delete Pantry", role: .destructive) {
+                    session.delete(pantry)
+                }
+            } message: {
+                Text("This deletes every item and store in it, on all your devices.")
+            }
+        }
+    }
+
+    @ViewBuilder
+    private var pantrySection: some View {
+        let isOwner = !persistence.isFromSharedStore(pantry)
+        Section {
+            LabeledContent("Name", value: pantry.name)
+            if !persistence.isCloudBacked {
+                EmptyView()
+            } else if !premium.canShare {
+                Button {
+                    Task { await premium.purchaseSharing() }
+                } label: {
+                    Label("Unlock Sharing", systemImage: "person.2")
+                }
+            } else if let share {
+                Button {
+                    showSharingManager = true
+                } label: {
+                    LabeledContent {
+                        Text(participantSummary(share))
+                    } label: {
+                        Label(isOwner ? "Manage Sharing" : "Shared With You", systemImage: "person.2.fill")
+                    }
+                }
+            } else if isOwner {
+                ShareLink(
+                    item: PantryShareItem(objectID: pantry.objectID, name: pantry.name),
+                    preview: SharePreview(pantry.name, image: Image(systemName: "cabinet"))
+                ) {
+                    Label("Share Pantry", systemImage: "person.2")
+                }
+            }
+            if isOwner && session.pantries.filter({ !persistence.isFromSharedStore($0) }).count > 1 {
+                Button(role: .destructive) { confirmDelete = true } label: {
+                    Label("Delete Pantry", systemImage: "trash")
+                }
+            }
+        } header: {
+            Text("Current Pantry")
+        } footer: {
+            Text(isOwner
+                 ? "Share a pantry to keep it in sync with someone else, like a partner or roommate. Rename or switch pantries from the menu at the top of the list."
+                 : "Someone shared this pantry with you. Changes you make show up for everyone in it.")
+        }
+    }
+
+    private func participantSummary(_ share: CKShare) -> String {
+        let others = share.participants.filter { $0 != share.currentUserParticipant }
+        switch others.count {
+        case 0: return "Invite pending"
+        case 1:
+            let name = others[0].userIdentity.nameComponents.map { PersonNameComponentsFormatter.localizedString(from: $0, style: .short) }
+            return name ?? "1 person"
+        default: return "\(others.count) people"
         }
     }
 }

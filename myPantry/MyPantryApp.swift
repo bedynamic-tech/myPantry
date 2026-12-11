@@ -1,36 +1,50 @@
 import SwiftUI
-import SwiftData
+import CoreData
 import UserNotifications
 
 @main
 struct MyPantryApp: App {
-    let container: ModelContainer
+    @UIApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
+    @State private var session: PantrySession
     @State private var storeMonitor: StoreMonitor
+    @State private var premium = PremiumAccess()
 
     init() {
-        let container: ModelContainer
-        do {
-            container = try ModelContainer(for: PantryItem.self, GroceryStore.self)
-        } catch {
-            fatalError("Could not open the pantry database: \(error)")
-        }
-        self.container = container
+        let persistence = PersistenceController.shared
+        let session = PantrySession(persistence: persistence)
+        // Bring over anything saved by versions before iCloud sharing.
+        LegacyImporter.importIfNeeded(into: persistence, pantry: session.activePantry)
         #if DEBUG
         if ProcessInfo.processInfo.arguments.contains("-seedSampleData") {
-            SampleData.insert(into: container.mainContext)
+            SampleData.insert(into: session.activePantry, persistence: persistence)
         }
         #endif
-        _storeMonitor = State(initialValue: StoreMonitor(container: container))
+        _session = State(initialValue: session)
+        _storeMonitor = State(initialValue: StoreMonitor(persistence: persistence))
         UNUserNotificationCenter.current().delegate = NotificationPresenter.shared
     }
 
     var body: some Scene {
         WindowGroup {
             PantryListView()
+                .environment(session)
                 .environment(storeMonitor)
+                .environment(premium)
+                .environment(\.managedObjectContext, session.context)
                 // Starting at launch also catches geofence events that relaunched the app.
                 .task { await storeMonitor.start() }
+                .onReceive(NotificationCenter.default.publisher(for: .didAcceptPantryShare)) { _ in
+                    Task {
+                        // The shared pantry arrives from iCloud shortly after accepting.
+                        for _ in 0..<10 {
+                            try? await Task.sleep(for: .seconds(1))
+                            session.showNewestSharedPantry()
+                        }
+                    }
+                }
+                .onReceive(NotificationCenter.default.publisher(for: .NSPersistentStoreRemoteChange)) { _ in
+                    Task { await storeMonitor.sync() }
+                }
         }
-        .modelContainer(container)
     }
 }

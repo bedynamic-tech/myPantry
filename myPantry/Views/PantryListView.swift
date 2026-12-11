@@ -1,10 +1,9 @@
 import SwiftUI
-import SwiftData
+import CoreData
 
 /// Home screen. Built for the in-store question: "Do I already have this?"
 struct PantryListView: View {
-    @Environment(\.modelContext) private var context
-    @Query(sort: \PantryItem.name) private var items: [PantryItem]
+    @Environment(PantrySession.self) private var session
 
     @State private var searchText = ""
     @State private var showLowOnly = false
@@ -16,142 +15,122 @@ struct PantryListView: View {
     @State private var isLookingUp = false
     /// Set when a scan found nothing (or the user had no barcode); shows Enter Manually / Search.
     @State private var addChoices: AddChoices?
+    @State private var nameAlert: PantryNameAlert?
+    @State private var pantryName = ""
     private let lookup: any ProductLookup = OpenFoodFactsLookup()
 
     var body: some View {
         NavigationStack {
-            List {
-                if items.isEmpty {
-                    ContentUnavailableView(
-                        "Your pantry is empty",
-                        systemImage: "cabinet",
-                        description: Text("Scan a barcode or tap + to add your first item.")
-                    )
-                } else if filteredItems.isEmpty && showLowOnly && searchText.isEmpty {
-                    ContentUnavailableView("Nothing is running low", systemImage: "checkmark.circle")
-                } else if filteredItems.isEmpty {
-                    ContentUnavailableView.search(text: searchText)
+            PantryItemsList(pantry: session.activePantry, searchText: searchText, showLowOnly: showLowOnly)
+                // Rebuild the list when switching pantries.
+                .id(session.activePantry.objectID)
+                .navigationTitle(session.activePantry.name)
+                .navigationBarTitleDisplayMode(.inline)
+                .toolbarTitleMenu { pantryMenu }
+                .navigationDestination(for: PantryItem.self) { item in
+                    ItemEditorView(mode: .edit(item))
                 }
-                ForEach(groupedCategories, id: \.self) { category in
-                    Section(category.label) {
-                        ForEach(items(in: category)) { item in
-                            NavigationLink(value: item) {
-                                PantryItemRow(item: item)
-                            }
-                            .swipeActions(edge: .leading, allowsFullSwipe: true) {
-                                Button { item.setLevel(item.quantity.lower) } label: {
-                                    Label("Used Some", systemImage: "minus.circle")
-                                }
-                                .tint(.orange)
-                                .disabled(item.quantity == .empty)
-                                Button { item.restock() } label: {
-                                    Label("Restock", systemImage: "arrow.counterclockwise.circle")
-                                }
-                                .tint(.green)
-                            }
-                            .contextMenu {
-                                QuantityMenuItems(item: item)
-                            }
+                .searchable(text: $searchText, prompt: "Do I have...?")
+                .toolbar {
+                    ToolbarItemGroup(placement: .topBarLeading) {
+                        Button { showSettings = true } label: {
+                            Label("Settings", systemImage: "gearshape")
                         }
-                        .onDelete { offsets in delete(offsets, in: category) }
+                        Toggle(isOn: $showLowOnly) {
+                            Label("Running low", systemImage: "exclamationmark.circle")
+                        }
+                        .toggleStyle(.button)
+                        .accessibilityHint("Shows only items that are running low")
+                    }
+                    ToolbarItemGroup(placement: .topBarTrailing) {
+                        Button { isScanning = true } label: {
+                            Label("Add Item", systemImage: "plus")
+                        }
+                        .disabled(isLookingUp || !session.persistence.canEdit(session.activePantry))
                     }
                 }
-            }
-            .navigationTitle("myPantry")
-            .navigationBarTitleDisplayMode(.inline)
-            .navigationDestination(for: PantryItem.self) { item in
-                ItemEditorView(mode: .edit(item))
-            }
-            .searchable(text: $searchText, prompt: "Do I have...?")
-            .toolbar {
-                ToolbarItemGroup(placement: .topBarLeading) {
-                    Button { showSettings = true } label: {
-                        Label("Settings", systemImage: "gearshape")
+                .overlay {
+                    if isLookingUp {
+                        ProgressView("Looking up product...")
+                            .padding()
+                            .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 12))
                     }
-                    Toggle(isOn: $showLowOnly) {
-                        Label("Running low", systemImage: "exclamationmark.circle")
+                }
+                .sheet(isPresented: $isScanning) {
+                    BarcodeScannerView(onScan: handleScan, onNoBarcode: {
+                        presentLater { searchRoute = SearchRoute(barcode: nil) }
+                    })
+                }
+                .confirmationDialog(
+                    addChoices?.barcode == nil ? "Add an item without a barcode" : "No product found for this barcode",
+                    isPresented: Binding(get: { addChoices != nil }, set: { if !$0 { addChoices = nil } }),
+                    titleVisibility: .visible,
+                    presenting: addChoices
+                ) { choices in
+                    Button("Enter Manually") {
+                        editorRoute = EditorRoute(mode: .new(barcode: choices.barcode))
                     }
-                    .toggleStyle(.button)
-                    .accessibilityHint("Shows only items that are running low")
-                }
-                ToolbarItemGroup(placement: .topBarTrailing) {
-                    Button { isScanning = true } label: {
-                        Label("Add Item", systemImage: "plus")
+                    Button("Search") {
+                        searchRoute = SearchRoute(barcode: choices.barcode)
                     }
-                    .disabled(isLookingUp)
+                    Button("Cancel", role: .cancel) {}
                 }
-            }
-            .overlay {
-                if isLookingUp {
-                    ProgressView("Looking up product...")
-                        .padding()
-                        .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 12))
+                .alert(nameAlert?.title ?? "", isPresented: Binding(get: { nameAlert != nil }, set: { if !$0 { nameAlert = nil } }), presenting: nameAlert) { alert in
+                    TextField("Pantry Name", text: $pantryName)
+                    Button("Cancel", role: .cancel) {}
+                    Button(alert.confirmTitle) { finishNameAlert(alert) }
                 }
-            }
-            .sheet(isPresented: $isScanning) {
-                BarcodeScannerView(onScan: handleScan, onNoBarcode: {
-                    presentLater { addChoices = AddChoices(barcode: nil) }
-                })
-            }
-            .confirmationDialog(
-                addChoices?.barcode == nil ? "Add an item without a barcode" : "No product found for this barcode",
-                isPresented: Binding(get: { addChoices != nil }, set: { if !$0 { addChoices = nil } }),
-                titleVisibility: .visible,
-                presenting: addChoices
-            ) { choices in
-                Button("Enter Manually") {
-                    editorRoute = EditorRoute(mode: .new(barcode: choices.barcode))
+                .sheet(item: $editorRoute) { route in
+                    NavigationStack { ItemEditorView(mode: route.mode) }
                 }
-                Button("Search") {
-                    searchRoute = SearchRoute(barcode: choices.barcode)
+                .sheet(item: $searchRoute) { route in
+                    ProductSearchView(barcode: route.barcode)
                 }
-                Button("Cancel", role: .cancel) {}
+                .sheet(isPresented: $showSettings) {
+                    SettingsView()
+                }
+                .sheet(item: $scanResult) { item in
+                    AlreadyHaveItView(item: item)
+                        .presentationDetents([.medium, .large])
+                }
+        }
+    }
+
+    /// The menu under the title: switch pantries, add one, or rename the current one.
+    @ViewBuilder
+    private var pantryMenu: some View {
+        Picker("Pantry", selection: Binding(get: { session.activePantry }, set: { session.select($0) })) {
+            ForEach(session.pantries, id: \.objectID) { pantry in
+                Label(pantry.name, systemImage: session.isShared(pantry) ? "person.2" : "cabinet")
+                    .tag(pantry)
             }
-            .sheet(item: $editorRoute) { route in
-                NavigationStack { ItemEditorView(mode: route.mode) }
-            }
-            .sheet(item: $searchRoute) { route in
-                ProductSearchView(barcode: route.barcode)
-            }
-            .sheet(isPresented: $showSettings) {
-                SettingsView()
-            }
-            .sheet(item: $scanResult) { item in
-                AlreadyHaveItView(item: item)
-                    .presentationDetents([.medium, .large])
+        }
+        Button { showNameAlert(.new) } label: {
+            Label("New Pantry", systemImage: "plus")
+        }
+        if session.persistence.canEdit(session.activePantry) {
+            Button { showNameAlert(.rename) } label: {
+                Label("Rename", systemImage: "pencil")
             }
         }
     }
 
-    // MARK: - Data
+    private func showNameAlert(_ alert: PantryNameAlert) {
+        pantryName = alert == .rename ? session.activePantry.name : ""
+        nameAlert = alert
+    }
 
-    private var filteredItems: [PantryItem] {
-        items.filter { item in
-            (!showLowOnly || item.isRunningLow) &&
-            (searchText.isEmpty
-             || item.name.localizedCaseInsensitiveContains(searchText)
-             || item.barcode == searchText)
+    private func finishNameAlert(_ alert: PantryNameAlert) {
+        switch alert {
+        case .new: session.addPantry(named: pantryName)
+        case .rename: session.rename(session.activePantry, to: pantryName)
         }
-    }
-
-    private var groupedCategories: [ItemCategory] {
-        let present = Set(filteredItems.map(\.category))
-        return ItemCategory.allCases.filter(present.contains)
-    }
-
-    private func items(in category: ItemCategory) -> [PantryItem] {
-        filteredItems.filter { $0.category == category }
-    }
-
-    private func delete(_ offsets: IndexSet, in category: ItemCategory) {
-        let sectionItems = items(in: category)
-        for index in offsets { context.delete(sectionItems[index]) }
     }
 
     /// A scanned barcode shows the item you already have, prefills a matched product,
     /// or offers Enter Manually and Search when nothing matches.
     private func handleScan(_ code: String) {
-        if let existing = PantryItem.matching(barcode: code, in: context) {
+        if let existing = PantryItem.matching(barcode: code, in: session.activePantry) {
             presentLater { scanResult = existing }
             return
         }
@@ -178,6 +157,97 @@ struct PantryListView: View {
     }
 }
 
+private enum PantryNameAlert: Identifiable {
+    case new, rename
+    var id: Self { self }
+    var title: String { self == .new ? "New Pantry" : "Rename Pantry" }
+    var confirmTitle: String { self == .new ? "Create" : "Save" }
+}
+
+/// The items of one pantry, grouped by category.
+private struct PantryItemsList: View {
+    let searchText: String
+    let showLowOnly: Bool
+    @Environment(\.managedObjectContext) private var context
+    @FetchRequest private var items: FetchedResults<PantryItem>
+
+    init(pantry: Pantry, searchText: String, showLowOnly: Bool) {
+        self.searchText = searchText
+        self.showLowOnly = showLowOnly
+        _items = FetchRequest(
+            sortDescriptors: [NSSortDescriptor(key: "name", ascending: true, selector: #selector(NSString.localizedCaseInsensitiveCompare(_:)))],
+            predicate: NSPredicate(format: "pantry == %@", pantry),
+            animation: .default
+        )
+    }
+
+    var body: some View {
+        List {
+            if items.isEmpty {
+                ContentUnavailableView(
+                    "This pantry is empty",
+                    systemImage: "cabinet",
+                    description: Text("Tap + to scan a barcode or add your first item.")
+                )
+            } else if filteredItems.isEmpty && showLowOnly && searchText.isEmpty {
+                ContentUnavailableView("Nothing is running low", systemImage: "checkmark.circle")
+            } else if filteredItems.isEmpty {
+                ContentUnavailableView.search(text: searchText)
+            }
+            ForEach(groupedCategories, id: \.self) { category in
+                Section(category.label) {
+                    ForEach(items(in: category)) { item in
+                        NavigationLink(value: item) {
+                            PantryItemRow(item: item)
+                        }
+                        .swipeActions(edge: .leading, allowsFullSwipe: true) {
+                            Button { item.setLevel(item.quantity.lower); save() } label: {
+                                Label("Used Some", systemImage: "minus.circle")
+                            }
+                            .tint(.orange)
+                            .disabled(item.quantity == .empty)
+                            Button { item.restock(); save() } label: {
+                                Label("Restock", systemImage: "arrow.counterclockwise.circle")
+                            }
+                            .tint(.green)
+                        }
+                        .contextMenu {
+                            QuantityMenuItems(item: item)
+                        }
+                    }
+                    .onDelete { offsets in delete(offsets, in: category) }
+                }
+            }
+        }
+    }
+
+    private var filteredItems: [PantryItem] {
+        items.filter { item in
+            (!showLowOnly || item.isRunningLow) &&
+            (searchText.isEmpty
+             || item.name.localizedCaseInsensitiveContains(searchText)
+             || item.barcode == searchText)
+        }
+    }
+
+    private var groupedCategories: [ItemCategory] {
+        let present = Set(filteredItems.map(\.category))
+        return ItemCategory.allCases.filter(present.contains)
+    }
+
+    private func items(in category: ItemCategory) -> [PantryItem] {
+        filteredItems.filter { $0.category == category }
+    }
+
+    private func delete(_ offsets: IndexSet, in category: ItemCategory) {
+        let sectionItems = items(in: category)
+        for index in offsets { context.delete(sectionItems[index]) }
+        save()
+    }
+
+    private func save() { try? context.save() }
+}
+
 private struct AddChoices: Identifiable {
     let id = UUID()
     let barcode: String?
@@ -194,7 +264,7 @@ private struct EditorRoute: Identifiable {
 }
 
 struct PantryItemRow: View {
-    let item: PantryItem
+    @ObservedObject var item: PantryItem
     @AppStorage(QuantityDisplay.storageKey) private var display: QuantityDisplay = .level
 
     var body: some View {
@@ -207,6 +277,11 @@ struct PantryItemRow: View {
                 .truncationMode(.tail)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .layoutPriority(1)
+            if item.expiration.needsAttention {
+                Image(systemName: item.expiration == .expired ? "exclamationmark.triangle.fill" : "clock.fill")
+                    .foregroundStyle(item.expiration == .expired ? .red : .orange)
+                    .accessibilityLabel(item.expiration.label ?? "")
+            }
             if item.count > 1 {
                 Text("×\(item.count)")
                     .font(.subheadline.monospacedDigit())
@@ -251,6 +326,7 @@ struct QuantityMenuItems: View {
             ForEach(QuantityLevel.allCases) { level in
                 Button {
                     item.setLevel(level)
+                    try? item.managedObjectContext?.save()
                 } label: {
                     if level == item.quantity {
                         Label(level.label, systemImage: "checkmark")
@@ -306,8 +382,9 @@ struct QuantityGauge: View {
 
 /// Shown after scanning something that is already in the pantry.
 struct AlreadyHaveItView: View {
-    @Bindable var item: PantryItem
+    @ObservedObject var item: PantryItem
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.managedObjectContext) private var context
 
     var body: some View {
         NavigationStack {
@@ -326,9 +403,10 @@ struct AlreadyHaveItView: View {
                     }
                     .padding(.vertical, 4)
                 } footer: {
-                    Text(item.isRunningLow
-                         ? "This is running low, so it's worth picking up."
-                         : "You don't need to buy this yet.")
+                    Text((item.isRunningLow
+                          ? "This is running low, so it's worth picking up."
+                          : "You don't need to buy this yet.")
+                         + (item.expiration.label.map { " \($0)." } ?? ""))
                 }
 
                 Section("How much is left?") {
@@ -348,6 +426,7 @@ struct AlreadyHaveItView: View {
                     }
                 }
             }
+            .onDisappear { try? context.save() }
             .navigationTitle("Already in Your Pantry")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

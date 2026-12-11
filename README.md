@@ -17,11 +17,15 @@ It is easy to come home with a third jar of cumin or a fourth box of spaghetti b
 - **Custom low level per item.** Each item has its own "Low at" level (3/4, 1/2, 1/4 or Empty, default 1/4). Rice might be low at 1/2 while a spice you rarely use is only low when empty.
 - **Store arrival reminders.** Save the stores you shop at (searched with Apple Maps). When you arrive at one, myPantry sends a notification listing items that are low or empty. It uses `CLMonitor` geofences, so it works with the app closed, but it needs location access set to "Always". Stores live under Settings. Each item can opt out with "Remind me at stores" or be limited to specific stores (default: any store), reminders are limited to one per store every 2 hours, and the Stores screen has a test button.
 - **Settings.** Choose whether list rows show a level gauge or the fraction left (3/4, 1/2, and so on).
+- **Multiple pantries.** The title at the top is the current pantry's name. Tap it to switch pantries, create a new one, or rename the current one.
+- **Shared pantries (iCloud).** Share a pantry from Settings with the standard iOS share sheet. Everyone in it edits the same items in real time through CloudKit, with no server of our own. Sharing is set up to sit behind an in-app purchase later (`PremiumAccess.requiresPurchase`, currently off).
+- **Expiration dates.** Optional per item, and suggested for categories that tend to expire (dairy, bread, condiments, beverages, snacks, baking, canned goods). Items expiring within 7 days get a clock badge, and a reminder fires 2 days before.
 - **Search and filter.** The search field is phrased as "Do I have...?", and the exclamation point toolbar toggle shows only items that are running low.
 
 ## Tech
 
-- SwiftUI and SwiftData, iOS 26+
+- SwiftUI, iOS 26+
+- Core Data with `NSPersistentCloudKitContainer` (private and shared iCloud databases). SwiftData still can't use CloudKit's shared database as of the iOS 27 SDK, so it is only used to read the pre-0.3 store once, in `LegacyImporter`.
 - Swift 6 language mode
 - Swift Testing for unit tests
 - Project generated with [XcodeGen](https://github.com/yonaskolb/XcodeGen) from `project.yml`
@@ -50,7 +54,9 @@ The live barcode scanner needs a physical iPhone. In the simulator, the scan scr
 
 ```
 myPantry/
-  Models/      PantryItem and GroceryStore (SwiftData), QuantityLevel, ItemCategory
+  Persistence/ Core Data model and entities (Pantry, PantryItem, GroceryStore), PersistenceController, PantrySession, legacy import
+  Sharing/     Accepting invites, ShareLink support, sharing management, purchase gate
+  Models/      QuantityLevel, ItemCategory, Expiration
   Views/       Pantry list, item editor, quantity picker
   Scanning/    Barcode scanner, camera picker, Open Food Facts lookup
   Stores/      Saved stores, geofence monitoring, arrival notifications
@@ -62,6 +68,13 @@ myPantryTests/  Unit tests
 ## Product lookup
 
 `OpenFoodFactsLookup` calls `GET /api/v2/product/{barcode}.json` on Open Food Facts. Reads need no API key, only a descriptive `User-Agent`. Lookups go through the `ProductLookup` protocol, and the base URL is configurable, so the app can later be pointed at a Cloudflare Worker that proxies and caches lookups, merges in other databases (for products Open Food Facts does not have), or adds rate limiting, without changing the views.
+
+## iCloud setup
+
+- CloudKit container: `iCloud.tech.mcclain.myPantry` (registered on the team through automatic signing).
+- While developing, Core Data creates the CloudKit schema in the Development environment as records are saved.
+- **Before shipping to the App Store or TestFlight users outside the team**, deploy the schema to Production in the [CloudKit Console](https://icloud.developer.apple.com/) (Schema, Deploy Schema Changes). Without that, sync and sharing fail in release builds.
+- `aps-environment` is `development` in the entitlements; Xcode switches it to production for distribution builds.
 
 ## Ideas for later
 

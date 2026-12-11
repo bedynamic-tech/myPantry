@@ -1,5 +1,6 @@
 import Testing
 import Foundation
+import CoreData
 import SwiftData
 @testable import myPantry
 
@@ -31,63 +32,65 @@ struct QuantityLevelTests {
 }
 
 @MainActor
-struct BarcodeMatchTests {
-    @Test func findsItemByBarcode() throws {
-        let container = try ModelContainer(
-            for: PantryItem.self,
-            configurations: ModelConfiguration(isStoredInMemoryOnly: true)
-        )
-        let context = container.mainContext
-        context.insert(PantryItem(name: "Cumin", category: .spices, barcode: "0123456789012"))
-        context.insert(PantryItem(name: "Rice", category: .grainsAndRice))
+private func makePantry() -> (PersistenceController, Pantry) {
+    let persistence = PersistenceController(inMemory: true)
+    let pantry = persistence.makePantry(named: "Test")
+    return (persistence, pantry)
+}
 
-        #expect(PantryItem.matching(barcode: "0123456789012", in: context)?.name == "Cumin")
-        #expect(PantryItem.matching(barcode: "999", in: context) == nil)
-        #expect(PantryItem.matching(barcode: "  ", in: context) == nil)
+@MainActor
+struct BarcodeMatchTests {
+    @Test func findsItemByBarcode() {
+        let (persistence, pantry) = makePantry()
+        let context = persistence.viewContext
+        PantryItem(context: context, name: "Cumin", category: .spices, barcode: "0123456789012", pantry: pantry)
+        PantryItem(context: context, name: "Rice", category: .grainsAndRice, pantry: pantry)
+
+        #expect(PantryItem.matching(barcode: "0123456789012", in: pantry)?.name == "Cumin")
+        #expect(PantryItem.matching(barcode: "999", in: pantry) == nil)
+        #expect(PantryItem.matching(barcode: "  ", in: pantry) == nil)
+    }
+
+    @Test func doesNotMatchOtherPantries() {
+        let (persistence, pantry) = makePantry()
+        let other = persistence.makePantry(named: "Cabin")
+        PantryItem(context: persistence.viewContext, name: "Cumin", barcode: "123", pantry: other)
+        #expect(PantryItem.matching(barcode: "123", in: pantry) == nil)
     }
 }
 
 @MainActor
 struct ItemsToBuyTests {
-    @Test func usesPerItemThresholdAndOptOut() throws {
-        let container = try ModelContainer(
-            for: PantryItem.self, GroceryStore.self,
-            configurations: ModelConfiguration(isStoredInMemoryOnly: true)
-        )
-        let context = container.mainContext
-        context.insert(PantryItem(name: "Rice", quantity: .half, lowThreshold: .half))
-        context.insert(PantryItem(name: "Cumin", quantity: .half))
-        context.insert(PantryItem(name: "Flour", quantity: .empty))
-        context.insert(PantryItem(name: "Saffron", quantity: .empty, remindAtStores: false))
+    @Test func usesPerItemThresholdAndOptOut() {
+        let (persistence, pantry) = makePantry()
+        let context = persistence.viewContext
+        PantryItem(context: context, name: "Rice", quantity: .half, lowThreshold: .half, pantry: pantry)
+        PantryItem(context: context, name: "Cumin", quantity: .half, pantry: pantry)
+        PantryItem(context: context, name: "Flour", quantity: .empty, pantry: pantry)
+        PantryItem(context: context, name: "Saffron", quantity: .empty, remindAtStores: false, pantry: pantry)
 
-        #expect(PantryItem.itemsToBuy(in: context).map(\.name) == ["Flour", "Rice"])
+        #expect(PantryItem.itemsToBuy(in: pantry).map(\.name) == ["Flour", "Rice"])
     }
 
-    @Test func filtersByAssignedStore() throws {
-        let container = try ModelContainer(
-            for: PantryItem.self, GroceryStore.self,
-            configurations: ModelConfiguration(isStoredInMemoryOnly: true)
-        )
-        let context = container.mainContext
-        let kroger = GroceryStore(name: "Kroger", address: "", coordinate: .init(latitude: 0, longitude: 0))
-        let costco = GroceryStore(name: "Costco", address: "", coordinate: .init(latitude: 1, longitude: 1))
-        context.insert(kroger)
-        context.insert(costco)
-        let rice = PantryItem(name: "Rice", quantity: .empty)
-        let cumin = PantryItem(name: "Cumin", quantity: .empty)
-        context.insert(rice)
-        context.insert(cumin)
+    @Test func filtersByAssignedStore() {
+        let (persistence, pantry) = makePantry()
+        let context = persistence.viewContext
+        let kroger = GroceryStore(context: context, name: "Kroger", address: "", coordinate: .init(latitude: 0, longitude: 0), pantry: pantry)
+        let costco = GroceryStore(context: context, name: "Costco", address: "", coordinate: .init(latitude: 1, longitude: 1), pantry: pantry)
+        let rice = PantryItem(context: context, name: "Rice", quantity: .empty, pantry: pantry)
+        PantryItem(context: context, name: "Cumin", quantity: .empty, pantry: pantry)
         rice.stores = [costco]
 
-        #expect(PantryItem.itemsToBuy(at: kroger, in: context).map(\.name) == ["Cumin"])
-        #expect(PantryItem.itemsToBuy(at: costco, in: context).map(\.name) == ["Cumin", "Rice"])
+        #expect(PantryItem.itemsToBuy(in: pantry, at: kroger).map(\.name) == ["Cumin"])
+        #expect(PantryItem.itemsToBuy(in: pantry, at: costco).map(\.name) == ["Cumin", "Rice"])
     }
 }
 
 @MainActor
 struct CountTests {
     @Test func sparesKeepItemFromBeingLow() {
-        let creamer = PantryItem(name: "Creamer", quantity: .empty)
+        let (persistence, pantry) = makePantry()
+        let creamer = PantryItem(context: persistence.viewContext, name: "Creamer", quantity: .empty, pantry: pantry)
         creamer.count = 2
         #expect(!creamer.isRunningLow)
         creamer.count = 1
@@ -95,7 +98,8 @@ struct CountTests {
     }
 
     @Test func finishingOneOpensTheNext() {
-        let creamer = PantryItem(name: "Creamer", quantity: .quarter)
+        let (persistence, pantry) = makePantry()
+        let creamer = PantryItem(context: persistence.viewContext, name: "Creamer", quantity: .quarter, pantry: pantry)
         creamer.count = 2
         creamer.setLevel(.empty)
         #expect(creamer.count == 1)
@@ -106,12 +110,112 @@ struct CountTests {
     }
 
     @Test func restockUsesUsualAmount() {
-        let creamer = PantryItem(name: "Creamer", quantity: .empty)
+        let (persistence, pantry) = makePantry()
+        let creamer = PantryItem(context: persistence.viewContext, name: "Creamer", quantity: .empty, pantry: pantry)
         creamer.usualBuy = 2
         creamer.restock()
         #expect(creamer.count == 2)
         #expect(creamer.quantity == .full)
         #expect(creamer.reminderName == "Creamer (2)")
+    }
+
+    @Test func newItemsGetModelDefaults() {
+        let (persistence, _) = makePantry()
+        let item = PantryItem(context: persistence.viewContext)
+        #expect(item.count == 1)
+        #expect(item.quantity == .full)
+        #expect(item.lowThreshold == .quarter)
+        #expect(item.remindAtStores)
+        #expect(item.createdAt != nil)
+    }
+}
+
+@MainActor
+struct PantrySessionTests {
+    @Test func createsDefaultPantryAndSwitches() {
+        let defaults = UserDefaults(suiteName: UUID().uuidString)!
+        let session = PantrySession(persistence: PersistenceController(inMemory: true), defaults: defaults)
+        #expect(session.pantries.map(\.name) == ["My Pantry"])
+        let cabin = session.addPantry(named: "  Cabin ")
+        #expect(cabin.name == "Cabin")
+        #expect(session.activePantry == cabin)
+        session.rename(cabin, to: "Lake House")
+        #expect(session.activePantry.name == "Lake House")
+        session.delete(cabin)
+        #expect(session.activePantry.name == "My Pantry")
+    }
+
+    @Test func orphanedItemsJoinDefaultPantry() {
+        let persistence = PersistenceController(inMemory: true)
+        PantryItem(context: persistence.viewContext, name: "Loose")
+        let pantry = persistence.ensureDefaultPantry()
+        #expect(pantry.items.map(\.name) == ["Loose"])
+    }
+}
+
+@MainActor
+struct LegacyImportTests {
+    @Test func copiesItemsStoresAndLinks() throws {
+        let url = URL.temporaryDirectory.appending(path: "legacy-\(UUID().uuidString).store")
+        do {
+            let legacy = try ModelContainer(
+                for: Schema(versionedSchema: LegacySchemaV1.self),
+                configurations: ModelConfiguration(url: url, cloudKitDatabase: .none)
+            )
+            let context = legacy.mainContext
+            let store = LegacySchemaV1.GroceryStore(name: "Kroger", latitude: 1, longitude: 2)
+            let item = LegacySchemaV1.PantryItem(name: "Cumin", categoryRaw: "spices", quantityRaw: "half")
+            item.count = 3
+            context.insert(store)
+            context.insert(item)
+            item.stores = [store]
+            try context.save()
+        }
+
+        let (persistence, pantry) = makePantry()
+        let defaults = UserDefaults(suiteName: UUID().uuidString)!
+        LegacyImporter.importIfNeeded(into: persistence, pantry: pantry, from: url, defaults: defaults)
+
+        let item = try #require(pantry.items.first)
+        #expect(item.name == "Cumin")
+        #expect(item.category == .spices)
+        #expect(item.quantity == .half)
+        #expect(item.count == 3)
+        #expect(item.stores.map(\.name) == ["Kroger"])
+        #expect(pantry.stores.first?.latitude == 1)
+        #expect(defaults.bool(forKey: LegacyImporter.doneKey))
+
+        // Running again does not duplicate.
+        LegacyImporter.importIfNeeded(into: persistence, pantry: pantry, from: url, defaults: defaults)
+        #expect(pantry.items.count == 1)
+    }
+}
+
+struct ExpirationTests {
+    let calendar = Calendar(identifier: .gregorian)
+
+    @Test func status() {
+        let now = Date(timeIntervalSince1970: 1_800_000_000)
+        #expect(ExpirationStatus(expiresAt: nil, now: now) == .none)
+        #expect(ExpirationStatus(expiresAt: now.addingTimeInterval(-86_400 * 2), now: now, calendar: calendar) == .expired)
+        #expect(ExpirationStatus(expiresAt: now.addingTimeInterval(86_400 * 3), now: now, calendar: calendar) == .soon(days: 3))
+        #expect(ExpirationStatus(expiresAt: now.addingTimeInterval(86_400 * 30), now: now, calendar: calendar) == .fresh(days: 30))
+    }
+
+    @Test func reminderTwoDaysBeforeAtNine() throws {
+        let now = Date(timeIntervalSince1970: 1_800_000_000)
+        let expires = now.addingTimeInterval(86_400 * 10)
+        let fire = try #require(ExpirationReminder.fireDate(for: expires, now: now, calendar: calendar))
+        #expect(calendar.component(.hour, from: fire) == 9)
+        let days = calendar.dateComponents([.day], from: calendar.startOfDay(for: fire), to: calendar.startOfDay(for: expires)).day
+        #expect(days == 2)
+        #expect(ExpirationReminder.fireDate(for: now, now: now, calendar: calendar) == nil)
+    }
+
+    @Test func perishableCategoriesSuggestDates() {
+        #expect(ItemCategory.dairy.suggestsExpiration)
+        #expect(!ItemCategory.spices.suggestsExpiration)
+        #expect(!ItemCategory.pastaAndNoodles.suggestsExpiration)
     }
 }
 

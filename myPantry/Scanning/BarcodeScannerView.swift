@@ -4,7 +4,7 @@ import VisionKit
 /// Full-screen live barcode scanner. Calls `onScan` once with the first barcode it reads.
 struct BarcodeScannerView: View {
     var onScan: (String) -> Void
-    /// When set, a "No Barcode" button is shown for items without one.
+    /// When set, a "Search" button is shown for finding an item by name instead.
     var onNoBarcode: (() -> Void)?
     @Environment(\.dismiss) private var dismiss
     @State private var manualCode = ""
@@ -30,7 +30,7 @@ struct BarcodeScannerView: View {
                 }
                 if let onNoBarcode {
                     ToolbarItem(placement: .bottomBar) {
-                        Button("No Barcode") {
+                        Button("Search") {
                             dismiss()
                             onNoBarcode()
                         }

@@ -1,5 +1,5 @@
 import SwiftUI
-import SwiftData
+import CoreData
 import PhotosUI
 
 /// Adds a new item or edits an existing one.
@@ -14,8 +14,9 @@ struct ItemEditorView: View {
     /// Set when the editor is pushed inside another flow; called after Save instead of dismissing.
     var onFinish: (() -> Void)?
 
-    @Environment(\.modelContext) private var context
+    @Environment(\.managedObjectContext) private var context
     @Environment(\.dismiss) private var dismiss
+    @Environment(PantrySession.self) private var session
 
     @State private var name = ""
     @State private var category: ItemCategory = .other
@@ -24,10 +25,11 @@ struct ItemEditorView: View {
     @State private var count = 1
     @State private var usualBuy = 1
     @State private var remindAtStores = true
-    @State private var selectedStoreIDs: Set<PersistentIdentifier> = []
-    @Query(sort: \GroceryStore.name) private var allStores: [GroceryStore]
+    @State private var selectedStoreIDs: Set<NSManagedObjectID> = []
     @State private var barcode = ""
     @State private var notes = ""
+    @State private var hasExpiration = false
+    @State private var expiresAt = Calendar.current.date(byAdding: .month, value: 1, to: .now) ?? .now
     @State private var photoData: Data?
     @State private var didLoad = false
 
@@ -90,6 +92,21 @@ struct ItemEditorView: View {
                 Text("How much is left?")
             } footer: {
                 Text("The level is for the one you're using. On Hand counts it plus any unopened spares. Usually Buy shows up in store reminders, like \"Creamer (2)\".")
+            }
+
+            Section {
+                Toggle("Expiration Date", isOn: $hasExpiration.animation())
+                if hasExpiration {
+                    DatePicker("Best By", selection: $expiresAt, displayedComponents: .date)
+                }
+            } header: {
+                Text(category.suggestsExpiration && !hasExpiration ? "Expiration (Recommended)" : "Expiration")
+            } footer: {
+                if hasExpiration {
+                    Text("You'll get a reminder \(ExpirationReminder.daysBefore) days before it expires.")
+                } else if category.suggestsExpiration {
+                    Text("\(category.label) items usually expire. Add a date and myPantry will remind you before it goes bad.")
+                }
             }
 
             Section {
@@ -227,13 +244,17 @@ struct ItemEditorView: View {
             category = item.category
             quantity = item.quantity
             lowThreshold = item.lowThreshold
-            count = item.count
-            usualBuy = item.usualBuy
+            count = Int(item.count)
+            usualBuy = Int(item.usualBuy)
             remindAtStores = item.remindAtStores
-            selectedStoreIDs = Set(item.stores.map(\.persistentModelID))
+            selectedStoreIDs = Set(item.stores.map(\.objectID))
             barcode = item.barcode ?? ""
             notes = item.notes
             photoData = item.photoData
+            if let date = item.expiresAt {
+                hasExpiration = true
+                expiresAt = date
+            }
         }
     }
 
@@ -253,8 +274,16 @@ struct ItemEditorView: View {
         }
     }
 
+    /// The pantry this item belongs to, or will be added to.
+    private var pantry: Pantry {
+        if case .edit(let item) = mode, let pantry = item.pantry { return pantry }
+        return session.activePantry
+    }
+
+    private var allStores: [GroceryStore] { pantry.sortedStores }
+
     private var chosenStores: [GroceryStore] {
-        allStores.filter { selectedStoreIDs.contains($0.persistentModelID) }
+        allStores.filter { selectedStoreIDs.contains($0.objectID) }
     }
 
     private var storeSummary: String {
@@ -269,6 +298,7 @@ struct ItemEditorView: View {
     private func deleteItem() {
         guard case .edit(let item) = mode else { return }
         dismiss()
+        ExpirationReminder.cancel(for: item)
         context.delete(item)
         try? context.save()
     }
@@ -290,9 +320,11 @@ struct ItemEditorView: View {
     private func save() {
         let trimmedName = name.trimmingCharacters(in: .whitespaces)
         let trimmedBarcode = barcode.trimmingCharacters(in: .whitespaces)
+        var savedItem: PantryItem?
         switch mode {
         case .new:
             let item = PantryItem(
+                context: context,
                 name: trimmedName,
                 category: category,
                 quantity: quantity,
@@ -300,12 +332,13 @@ struct ItemEditorView: View {
                 notes: notes,
                 photoData: photoData,
                 lowThreshold: lowThreshold,
-                remindAtStores: remindAtStores
+                remindAtStores: remindAtStores,
+                pantry: pantry
             )
-            item.count = count
-            item.usualBuy = usualBuy
-            context.insert(item)
-            item.stores = chosenStores
+            item.count = Int64(count)
+            item.usualBuy = Int64(usualBuy)
+            item.stores = Set(chosenStores)
+            savedItem = item
         case .edit(let item):
             item.name = trimmedName
             item.category = category
@@ -314,11 +347,17 @@ struct ItemEditorView: View {
             item.notes = notes
             item.photoData = photoData
             item.lowThreshold = lowThreshold
-            item.count = count
-            item.usualBuy = usualBuy
+            item.count = Int64(count)
+            item.usualBuy = Int64(usualBuy)
             item.remindAtStores = remindAtStores
-            item.stores = chosenStores
+            item.stores = Set(chosenStores)
             item.updatedAt = .now
+            savedItem = item
+        }
+        savedItem?.expiresAt = hasExpiration ? expiresAt : nil
+        try? context.save()
+        if let savedItem {
+            Task { await ExpirationReminder.update(for: savedItem) }
         }
         if let onFinish { onFinish() } else { dismiss() }
     }
@@ -327,7 +366,7 @@ struct ItemEditorView: View {
 /// Choose which saved stores an item reminds at. No selection means any store.
 struct ItemStoresPicker: View {
     let stores: [GroceryStore]
-    @Binding var selection: Set<PersistentIdentifier>
+    @Binding var selection: Set<NSManagedObjectID>
 
     var body: some View {
         List {
@@ -343,10 +382,10 @@ struct ItemStoresPicker: View {
             Section {
                 ForEach(stores) { store in
                     Button {
-                        let id = store.persistentModelID
+                        let id = store.objectID
                         if selection.contains(id) { selection.remove(id) } else { selection.insert(id) }
                     } label: {
-                        checkRow(store.name, subtitle: store.address, isOn: selection.contains(store.persistentModelID))
+                        checkRow(store.name, subtitle: store.address, isOn: selection.contains(store.objectID))
                     }
                 }
             } header: {
@@ -378,5 +417,5 @@ struct ItemStoresPicker: View {
 
 #Preview("New") {
     NavigationStack { ItemEditorView(mode: .new(barcode: nil)) }
-        .modelContainer(for: [PantryItem.self, GroceryStore.self], inMemory: true)
+        .environment(PantrySession(persistence: PersistenceController(inMemory: true)))
 }

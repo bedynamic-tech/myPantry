@@ -132,6 +132,8 @@ struct OpenFoodFactsLookup: ProductLookup {
         let rules: [(ItemCategory, [String])] = [
             (.spices, ["spice", "seasoning", "herb", "salt", "pepper", "cumin", "paprika", "cinnamon", "oregano", "basil", "thyme", "turmeric", "chili", "nutmeg", "ginger", "garlic powder", "onion powder"]),
             (.pastaAndNoodles, ["pasta", "noodle", "spaghetti", "macaroni"]),
+            (.dairy, ["dairy", "milk", "cheese", "yogurt", "creamer", "butter", "cream"]),
+            (.bread, ["bread", "bakery", "bagel", "tortilla", "bun", "baguette"]),
             (.grainsAndRice, ["rice", "grain", "cereal", "oat", "quinoa", "lentil", "bean"]),
             (.baking, ["flour", "sugar", "baking", "yeast", "chocolate-chip"]),
             (.cannedGoods, ["canned", "tinned", "soup"]),

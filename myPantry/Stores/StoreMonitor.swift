@@ -1,6 +1,6 @@
 import Foundation
 import CoreLocation
-import SwiftData
+import CoreData
 import Observation
 
 /// Watches saved stores with geofences and sends a reminder on arrival.
@@ -18,10 +18,10 @@ final class StoreMonitor: NSObject {
     private let locationManager = CLLocationManager()
     @ObservationIgnored private var monitor: CLMonitor?
     @ObservationIgnored private var eventsTask: Task<Void, Never>?
-    @ObservationIgnored private let container: ModelContainer
+    @ObservationIgnored private let persistence: PersistenceController
 
-    init(container: ModelContainer) {
-        self.container = container
+    init(persistence: PersistenceController) {
+        self.persistence = persistence
         self.authorization = locationManager.authorizationStatus
         super.init()
         locationManager.delegate = self
@@ -59,9 +59,10 @@ final class StoreMonitor: NSObject {
     /// Makes the monitored regions match the stores that have reminders turned on.
     func sync() async {
         guard let monitor else { return }
-        let context = ModelContext(container)
-        let stores = ((try? context.fetch(FetchDescriptor<GroceryStore>())) ?? [])
-            .filter(\.remindersEnabled)
+        let request = NSFetchRequest<GroceryStore>(entityName: "GroceryStore")
+        request.predicate = NSPredicate(format: "remindersEnabled == YES")
+        let stores = ((try? persistence.viewContext.fetch(request)) ?? [])
+            .filter { !$0.monitorID.isEmpty }
             .prefix(Self.maxStores)
 
         let wanted = Dictionary(uniqueKeysWithValues: stores.map { ($0.monitorID, $0) })
@@ -78,16 +79,17 @@ final class StoreMonitor: NSObject {
     }
 
     private func handleArrival(monitorID: String) async {
-        let context = ModelContext(container)
-        var descriptor = FetchDescriptor<GroceryStore>(predicate: #Predicate { $0.monitorID == monitorID })
-        descriptor.fetchLimit = 1
-        guard let store = try? context.fetch(descriptor).first, store.remindersEnabled else { return }
+        let request = NSFetchRequest<GroceryStore>(entityName: "GroceryStore")
+        request.predicate = NSPredicate(format: "monitorID == %@", monitorID)
+        request.fetchLimit = 1
+        guard let store = try? persistence.viewContext.fetch(request).first, store.remindersEnabled,
+              let pantry = store.pantry else { return }
         if let last = store.lastRemindedAt, Date.now.timeIntervalSince(last) < StoreReminder.cooldown { return }
 
-        let names = PantryItem.itemsToBuy(at: store, in: context).map(\.reminderName)
+        let names = PantryItem.itemsToBuy(in: pantry, at: store).map(\.reminderName)
         guard !names.isEmpty else { return }
         store.lastRemindedAt = .now
-        try? context.save()
+        persistence.save()
         await StoreReminder.send(storeName: store.name, itemNames: names, identifier: "arrival-\(monitorID)")
     }
 }

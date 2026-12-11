@@ -16,11 +16,16 @@ targets:
     type: application
     platform: iOS
     sources:
-      - myPantry
+      - path: myPantry
+        excludes:
+          - Info.plist
+          - myPantry.entitlements
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: tech.mcclain.myPantry
         GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_FILE: myPantry/Info.plist
+        CODE_SIGN_ENTITLEMENTS: myPantry/myPantry.entitlements
         INFOPLIST_KEY_CFBundleDisplayName: myPantry
         INFOPLIST_KEY_NSCameraUsageDescription: myPantry uses the camera to scan barcodes and take photos of your items.
         INFOPLIST_KEY_NSLocationWhenInUseUsageDescription: myPantry uses your location to find nearby stores and remind you about low items when you arrive.

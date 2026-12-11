@@ -9,6 +9,8 @@ enum ItemCategory: String, CaseIterable, Identifiable, Codable, Sendable {
     case condiments
     case snacks
     case beverages
+    case dairy
+    case bread
     case other
 
     var id: String { rawValue }
@@ -23,6 +25,8 @@ enum ItemCategory: String, CaseIterable, Identifiable, Codable, Sendable {
         case .condiments: "Condiments & Sauces"
         case .snacks: "Snacks"
         case .beverages: "Beverages"
+        case .dairy: "Dairy & Refrigerated"
+        case .bread: "Bread & Bakery"
         case .other: "Other"
         }
     }
@@ -37,7 +41,18 @@ enum ItemCategory: String, CaseIterable, Identifiable, Codable, Sendable {
         case .condiments: "drop"
         case .snacks: "popcorn"
         case .beverages: "cup.and.saucer"
+        case .dairy: "refrigerator"
+        case .bread: "basket"
         case .other: "shippingbox"
+        }
+    }
+
+    /// Whether items like this usually have an expiration date worth tracking.
+    /// Spices, dry pasta and grains keep for a long time, so the app doesn't nag about them.
+    var suggestsExpiration: Bool {
+        switch self {
+        case .dairy, .bread, .condiments, .beverages, .snacks, .baking, .cannedGoods: true
+        case .spices, .pastaAndNoodles, .grainsAndRice, .other: false
         }
     }
 }
