@@ -12,7 +12,11 @@ struct PantryListView: View {
     @State private var editorRoute: EditorRoute?
     @State private var scanResult: PantryItem?
     @State private var showSettings = false
-    @State private var showProductSearch = false
+    @State private var searchRoute: SearchRoute?
+    @State private var isLookingUp = false
+    /// Set when a scan found nothing (or the user had no barcode); shows Enter Manually / Search.
+    @State private var addChoices: AddChoices?
+    private let lookup: any ProductLookup = OpenFoodFactsLookup()
 
     var body: some View {
         NavigationStack {
@@ -72,21 +76,42 @@ struct PantryListView: View {
                 }
                 ToolbarItemGroup(placement: .topBarTrailing) {
                     Button { isScanning = true } label: {
-                        Label("Scan", systemImage: "barcode.viewfinder")
-                    }
-                    Button { showProductSearch = true } label: {
                         Label("Add Item", systemImage: "plus")
                     }
+                    .disabled(isLookingUp)
+                }
+            }
+            .overlay {
+                if isLookingUp {
+                    ProgressView("Looking up product...")
+                        .padding()
+                        .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 12))
                 }
             }
             .sheet(isPresented: $isScanning) {
-                BarcodeScannerView(onScan: handleScan)
+                BarcodeScannerView(onScan: handleScan, onNoBarcode: {
+                    presentLater { addChoices = AddChoices(barcode: nil) }
+                })
+            }
+            .confirmationDialog(
+                addChoices?.barcode == nil ? "Add an item without a barcode" : "No product found for this barcode",
+                isPresented: Binding(get: { addChoices != nil }, set: { if !$0 { addChoices = nil } }),
+                titleVisibility: .visible,
+                presenting: addChoices
+            ) { choices in
+                Button("Enter Manually") {
+                    editorRoute = EditorRoute(mode: .new(barcode: choices.barcode))
+                }
+                Button("Search") {
+                    searchRoute = SearchRoute(barcode: choices.barcode)
+                }
+                Button("Cancel", role: .cancel) {}
             }
             .sheet(item: $editorRoute) { route in
                 NavigationStack { ItemEditorView(mode: route.mode) }
             }
-            .sheet(isPresented: $showProductSearch) {
-                ProductSearchView()
+            .sheet(item: $searchRoute) { route in
+                ProductSearchView(barcode: route.barcode)
             }
             .sheet(isPresented: $showSettings) {
                 SettingsView()
@@ -123,18 +148,44 @@ struct PantryListView: View {
         for index in offsets { context.delete(sectionItems[index]) }
     }
 
-    /// A scanned barcode either shows the item we already have, or starts adding a new one.
+    /// A scanned barcode shows the item you already have, prefills a matched product,
+    /// or offers Enter Manually and Search when nothing matches.
     private func handleScan(_ code: String) {
-        // Let the scanner sheet finish dismissing before presenting the next one.
+        if let existing = PantryItem.matching(barcode: code, in: context) {
+            presentLater { scanResult = existing }
+            return
+        }
         Task { @MainActor in
-            try? await Task.sleep(for: .milliseconds(400))
-            if let existing = PantryItem.matching(barcode: code, in: context) {
-                scanResult = existing
-            } else {
-                editorRoute = EditorRoute(mode: .new(barcode: code))
+            isLookingUp = true
+            let product = try? await lookup.lookup(barcode: code)
+            isLookingUp = false
+            presentLater {
+                if let product {
+                    editorRoute = EditorRoute(mode: .new(barcode: code, product: product))
+                } else {
+                    addChoices = AddChoices(barcode: code)
+                }
             }
         }
     }
+
+    /// Waits for the scanner sheet to finish closing before presenting the next thing.
+    private func presentLater(_ action: @escaping @MainActor () -> Void) {
+        Task { @MainActor in
+            try? await Task.sleep(for: .milliseconds(450))
+            action()
+        }
+    }
+}
+
+private struct AddChoices: Identifiable {
+    let id = UUID()
+    let barcode: String?
+}
+
+private struct SearchRoute: Identifiable {
+    let id = UUID()
+    let barcode: String?
 }
 
 private struct EditorRoute: Identifiable {

@@ -214,7 +214,7 @@ struct ItemEditorView: View {
         switch mode {
         case .new(let scanned, let product):
             if let product {
-                barcode = product.barcode
+                barcode = scanned ?? product.barcode
                 apply(product)
                 if !product.barcode.isEmpty { lookupState = .found(product.displayName) }
                 await loadPhoto(from: product)

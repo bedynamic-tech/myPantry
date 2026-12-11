@@ -2,6 +2,8 @@ import SwiftUI
 
 /// First step of adding an item by hand: search Open Food Facts, or skip to typing it in.
 struct ProductSearchView: View {
+    /// A scanned barcode with no match. It is kept on whatever item gets added.
+    var barcode: String?
     var lookup: any ProductLookup = OpenFoodFactsLookup()
 
     @Environment(\.dismiss) private var dismiss
@@ -54,9 +56,9 @@ struct ProductSearchView: View {
             .navigationDestination(for: Route.self) { route in
                 switch route {
                 case .manual(let name):
-                    ItemEditorView(mode: .new(product: name.isEmpty ? nil : manualProduct(name)), onFinish: { dismiss() })
+                    ItemEditorView(mode: .new(barcode: barcode, product: name.isEmpty ? nil : manualProduct(name)), onFinish: { dismiss() })
                 case .product(let product):
-                    ItemEditorView(mode: .new(product: product), onFinish: { dismiss() })
+                    ItemEditorView(mode: .new(barcode: barcode, product: product), onFinish: { dismiss() })
                 }
             }
         }
