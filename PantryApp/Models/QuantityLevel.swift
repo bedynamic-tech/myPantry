@@ -1,0 +1,35 @@
+import Foundation
+
+/// How much of an item is left. Kept coarse on purpose so updating it takes one tap.
+enum QuantityLevel: String, CaseIterable, Identifiable, Codable, Sendable {
+    case full
+    case threeQuarters
+    case half
+    case quarter
+    case empty
+
+    var id: String { rawValue }
+
+    var label: String {
+        switch self {
+        case .full: "Full"
+        case .threeQuarters: "3/4"
+        case .half: "1/2"
+        case .quarter: "1/4"
+        case .empty: "Empty"
+        }
+    }
+
+    /// Fraction remaining, from 0 to 1. Useful for gauges.
+    var fraction: Double {
+        switch self {
+        case .full: 1
+        case .threeQuarters: 0.75
+        case .half: 0.5
+        case .quarter: 0.25
+        case .empty: 0
+        }
+    }
+
+    var isLow: Bool { self == .quarter || self == .empty }
+}

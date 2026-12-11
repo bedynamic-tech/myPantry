@@ -1,0 +1,121 @@
+import Foundation
+
+/// What we learned about a barcode from an online product database.
+struct ProductInfo: Equatable, Sendable {
+    var barcode: String
+    var name: String
+    var brand: String?
+    var size: String?
+    var imageURL: URL?
+    var suggestedCategory: ItemCategory
+
+    /// Name shown in the pantry, such as "Barilla Spaghetti".
+    var displayName: String {
+        guard let brand, !brand.isEmpty,
+              !name.localizedCaseInsensitiveContains(brand) else { return name }
+        return "\(brand) \(name)"
+    }
+}
+
+protocol ProductLookup: Sendable {
+    /// Returns nil when the product is not in the database.
+    func lookup(barcode: String) async throws -> ProductInfo?
+}
+
+/// Looks up barcodes in Open Food Facts (https://world.openfoodfacts.org), a free, open
+/// product database. Read requests need no API key, only a descriptive User-Agent.
+struct OpenFoodFactsLookup: ProductLookup {
+    var session: URLSession = .shared
+    var baseURL = URL(string: "https://world.openfoodfacts.org")!
+
+    static let userAgent = "Pantry-iOS/0.1 (personal pantry tracker)"
+
+    func lookup(barcode: String) async throws -> ProductInfo? {
+        let code = barcode.filter(\.isNumber)
+        guard !code.isEmpty else { return nil }
+
+        var components = URLComponents(
+            url: baseURL.appending(path: "api/v2/product/\(code).json"),
+            resolvingAgainstBaseURL: false
+        )!
+        components.queryItems = [
+            URLQueryItem(name: "fields", value: "product_name,brands,quantity,image_front_url,image_url,categories_tags")
+        ]
+
+        var request = URLRequest(url: components.url!)
+        request.setValue(Self.userAgent, forHTTPHeaderField: "User-Agent")
+        request.timeoutInterval = 10
+
+        let (data, response) = try await session.data(for: request)
+        if let http = response as? HTTPURLResponse, http.statusCode == 404 { return nil }
+        if let http = response as? HTTPURLResponse, !(200..<300).contains(http.statusCode) {
+            throw URLError(.badServerResponse)
+        }
+        return try Self.parse(data, barcode: code)
+    }
+
+    static func parse(_ data: Data, barcode: String) throws -> ProductInfo? {
+        let decoded = try JSONDecoder().decode(Response.self, from: data)
+        guard decoded.status == 1, let product = decoded.product,
+              let name = product.product_name?.trimmingCharacters(in: .whitespaces),
+              !name.isEmpty else { return nil }
+
+        let brand = product.brands?
+            .split(separator: ",").first
+            .map { $0.trimmingCharacters(in: .whitespaces) }
+        let image = product.image_front_url ?? product.image_url
+
+        return ProductInfo(
+            barcode: barcode,
+            name: name,
+            brand: brand,
+            size: product.quantity,
+            imageURL: image.flatMap(URL.init(string:)),
+            suggestedCategory: category(from: product.categories_tags ?? [])
+        )
+    }
+
+    /// Maps Open Food Facts category tags (like "en:spices") onto our categories.
+    static func category(from tags: [String]) -> ItemCategory {
+        let joined = tags.joined(separator: " ").lowercased()
+        let rules: [(ItemCategory, [String])] = [
+            (.spices, ["spice", "seasoning", "herb", "salt", "pepper"]),
+            (.pastaAndNoodles, ["pasta", "noodle", "spaghetti", "macaroni"]),
+            (.grainsAndRice, ["rice", "grain", "cereal", "oat", "quinoa", "lentil", "bean"]),
+            (.baking, ["flour", "sugar", "baking", "yeast", "chocolate-chip"]),
+            (.cannedGoods, ["canned", "tinned", "soup"]),
+            (.condiments, ["sauce", "condiment", "dressing", "vinegar", "oil", "ketchup", "mustard"]),
+            (.snacks, ["snack", "chip", "crisp", "cracker", "cookie", "biscuit", "bar"]),
+            (.beverages, ["beverage", "drink", "coffee", "tea", "juice"]),
+        ]
+        for (category, keywords) in rules where keywords.contains(where: joined.contains) {
+            return category
+        }
+        return .other
+    }
+
+    private struct Response: Decodable {
+        var status: Int?
+        var product: Product?
+    }
+
+    private struct Product: Decodable {
+        var product_name: String?
+        var brands: String?
+        var quantity: String?
+        var image_front_url: String?
+        var image_url: String?
+        var categories_tags: [String]?
+    }
+}
+
+enum ImageDownloader {
+    /// Downloads an image and returns its bytes, or nil on any failure.
+    static func data(from url: URL) async -> Data? {
+        var request = URLRequest(url: url)
+        request.setValue(OpenFoodFactsLookup.userAgent, forHTTPHeaderField: "User-Agent")
+        guard let (data, response) = try? await URLSession.shared.data(for: request),
+              (response as? HTTPURLResponse)?.statusCode == 200 else { return nil }
+        return data
+    }
+}

@@ -1,0 +1,64 @@
+import Foundation
+import SwiftData
+
+/// A single thing on the pantry shelf, such as a jar of cumin or a box of spaghetti.
+@Model
+final class PantryItem {
+    var name: String
+    var categoryRaw: String
+    var quantityRaw: String
+    var barcode: String?
+    var notes: String
+
+    /// JPEG data for the item's photo. Stored outside the database file to keep it small.
+    @Attribute(.externalStorage)
+    var photoData: Data?
+
+    var createdAt: Date
+    var updatedAt: Date
+
+    init(
+        name: String,
+        category: ItemCategory = .other,
+        quantity: QuantityLevel = .full,
+        barcode: String? = nil,
+        notes: String = "",
+        photoData: Data? = nil
+    ) {
+        self.name = name
+        self.categoryRaw = category.rawValue
+        self.quantityRaw = quantity.rawValue
+        self.barcode = barcode
+        self.notes = notes
+        self.photoData = photoData
+        self.createdAt = .now
+        self.updatedAt = .now
+    }
+
+    var category: ItemCategory {
+        get { ItemCategory(rawValue: categoryRaw) ?? .other }
+        set { categoryRaw = newValue.rawValue }
+    }
+
+    var quantity: QuantityLevel {
+        get { QuantityLevel(rawValue: quantityRaw) ?? .full }
+        set {
+            quantityRaw = newValue.rawValue
+            updatedAt = .now
+        }
+    }
+
+    /// True when the item is gone or nearly gone, so it is worth buying.
+    var isRunningLow: Bool { quantity.isLow }
+}
+
+extension PantryItem {
+    /// Finds the item with a matching barcode, if one has been saved.
+    static func matching(barcode: String, in context: ModelContext) -> PantryItem? {
+        let code = barcode.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !code.isEmpty else { return nil }
+        var descriptor = FetchDescriptor<PantryItem>(predicate: #Predicate { $0.barcode == code })
+        descriptor.fetchLimit = 1
+        return try? context.fetch(descriptor).first
+    }
+}

@@ -1,0 +1,49 @@
+name: PantryApp
+options:
+  bundleIdPrefix: tech.mcclain
+  deploymentTarget:
+    iOS: "18.0"
+  createIntermediateGroups: true
+settings:
+  base:
+    SWIFT_VERSION: "6.0"
+    MARKETING_VERSION: "0.1.0"
+    CURRENT_PROJECT_VERSION: "1"
+targets:
+  PantryApp:
+    type: application
+    platform: iOS
+    sources:
+      - PantryApp
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: tech.mcclain.PantryApp
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_KEY_CFBundleDisplayName: Pantry
+        INFOPLIST_KEY_NSCameraUsageDescription: Pantry uses the camera to scan barcodes and take photos of your items.
+        INFOPLIST_KEY_UILaunchScreen_Generation: YES
+        INFOPLIST_KEY_UISupportedInterfaceOrientations: UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight
+        TARGETED_DEVICE_FAMILY: "1"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+        CODE_SIGN_STYLE: Automatic
+        DEVELOPMENT_TEAM: YV58QH8DA2
+  PantryAppTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - PantryAppTests
+    dependencies:
+      - target: PantryApp
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+        PRODUCT_BUNDLE_IDENTIFIER: tech.mcclain.PantryAppTests
+schemes:
+  PantryApp:
+    build:
+      targets:
+        PantryApp: all
+    test:
+      targets:
+        - PantryAppTests
