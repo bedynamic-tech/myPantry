@@ -160,19 +160,30 @@ final class PersistenceController: @unchecked Sendable {
         let (_, share, _) = try await container.share([pantry], to: nil)
         share[CKShare.SystemFieldKey.title] = pantry.name
         // Shown in the invite and in the sharing screen.
-        share[CKShare.SystemFieldKey.thumbnailImageData] = UIImage.appIcon?.pngData()
+        share[CKShare.SystemFieldKey.thumbnailImageData] = Self.shareThumbnail
         if let privateStore {
             return (try? await container.persistUpdatedShare(share, in: privateStore)) ?? share
         }
         return share
     }
 
-    /// Adds the app icon to shares made before it was included, so the sharing screen shows it.
+    /// The app icon at 512 points, small enough to store on the share record.
+    static let shareThumbnail: Data? = {
+        guard let icon = UIImage.appIcon else { return nil }
+        let format = UIGraphicsImageRendererFormat()
+        format.scale = 1
+        return UIGraphicsImageRenderer(size: CGSize(width: 512, height: 512), format: format)
+            .image { _ in icon.draw(in: CGRect(x: 0, y: 0, width: 512, height: 512)) }
+            .jpegData(compressionQuality: 0.85)
+    }()
+
+    /// Adds or updates the app icon on shares made before it was included, so the sharing screen shows it.
     @MainActor
     func addIconIfMissing(to share: CKShare) async -> CKShare {
-        guard share[CKShare.SystemFieldKey.thumbnailImageData] == nil,
+        guard let data = Self.shareThumbnail,
+              share[CKShare.SystemFieldKey.thumbnailImageData] as? Data != data,
               share.currentUserParticipant == share.owner,
-              let data = UIImage.appIcon?.pngData(), let privateStore else { return share }
+              let privateStore else { return share }
         share[CKShare.SystemFieldKey.thumbnailImageData] = data
         return (try? await container.persistUpdatedShare(share, in: privateStore)) ?? share
     }

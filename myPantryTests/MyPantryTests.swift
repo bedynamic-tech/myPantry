@@ -213,6 +213,12 @@ struct ExpirationTests {
         #expect(ExpirationReminder.fireDate(for: now, now: now, calendar: calendar) == nil)
     }
 
+    @Test func categoriesSortAlphabeticallyWithOtherLast() {
+        let labels = ItemCategory.sorted.map(\.label)
+        #expect(labels.last == "Other")
+        #expect(Array(labels.dropLast()) == labels.dropLast().sorted())
+    }
+
     @Test func perishableCategoriesSuggestDates() {
         #expect(ItemCategory.dairy.suggestsExpiration)
         #expect(!ItemCategory.spices.suggestsExpiration)

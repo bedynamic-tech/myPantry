@@ -18,3 +18,11 @@ To change the art, edit `generate.py`, then run:
 ```bash
 python3 generate.py . && swift render.swift layers/*.svg preview.svg artwork-flat.svg
 ```
+
+## ShareIcon (full-size icon for share sheets)
+
+`Resources/Assets.xcassets/ShareIcon` is a 1024px square render of `Icons/Default.icon`, used for the Share Pantry preview and the iCloud invite thumbnail. To regenerate after changing the icon:
+
+1. `xcrun actool --compile out --platform macosx --minimum-deployment-target 26.0 --app-icon Default --output-partial-info-plist out/p.plist myPantry/Icons/Default.icon`
+2. Put `out/Assets.car` in a throwaway `.app` bundle (Info.plist with `CFBundleIconName` Default and a dummy executable), then `swift render-icon.swift <bundle> icon1024.png`
+3. `swift crop-icon.swift icon1024.png ShareIcon.png` trims the macOS margin and makes it full-bleed.

@@ -83,7 +83,7 @@ struct ItemEditorView: View {
             Section("Item") {
                 TextField("Name", text: $name)
                 Picker("Category", selection: $category) {
-                    ForEach(ItemCategory.allCases) { Label($0.label, systemImage: $0.symbol).tag($0) }
+                    ForEach(ItemCategory.sorted) { Label($0.label, systemImage: $0.symbol).tag($0) }
                 }
             }
 

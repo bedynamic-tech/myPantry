@@ -24,7 +24,7 @@ struct PantryListView: View {
     /// Categories that have items in this pantry, plus the current filter so it can be seen.
     private var filterCategories: [ItemCategory] {
         let present = Set(session.activePantry.items.map(\.category))
-        return ItemCategory.allCases.filter { present.contains($0) || $0 == categoryFilter }
+        return ItemCategory.sorted.filter { present.contains($0) || $0 == categoryFilter }
     }
 
     var body: some View {
@@ -277,7 +277,7 @@ private struct PantryItemsList: View {
 
     private var groupedCategories: [ItemCategory] {
         let present = Set(filteredItems.map(\.category))
-        return ItemCategory.allCases.filter(present.contains)
+        return ItemCategory.sorted.filter(present.contains)
     }
 
     private func items(in category: ItemCategory) -> [PantryItem] {

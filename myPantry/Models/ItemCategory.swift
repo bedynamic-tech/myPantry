@@ -58,4 +58,9 @@ enum ItemCategory: String, CaseIterable, Identifiable, Codable, Sendable {
         case .spices, .pastaAndNoodles, .grainsAndRice, .other: false
         }
     }
+
+    /// Display order: alphabetical by name, with Other last.
+    static var sorted: [ItemCategory] {
+        allCases.filter { $0 != .other }.sorted { $0.label.localizedCompare($1.label) == .orderedAscending } + [.other]
+    }
 }
