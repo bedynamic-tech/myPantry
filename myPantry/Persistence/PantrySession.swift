@@ -27,6 +27,7 @@ final class PantrySession {
 
     /// Reloads the pantry list, for example after iCloud brings in a shared pantry.
     func refresh() {
+        removeEmptyDuplicateDefaults()
         pantries = persistence.allPantries()
         if let uri = defaults.url(forKey: Self.activeKey),
            let match = pantries.first(where: { $0.objectID.uriRepresentation() == uri }) {
@@ -35,6 +36,18 @@ final class PantrySession {
             activePantry = persistence.ensureDefaultPantry()
             pantries = persistence.allPantries()
         }
+    }
+
+    /// A new device makes an empty "My Pantry" before iCloud delivers the real one.
+    /// Once the synced pantry arrives, drop the empty placeholder so there aren't two.
+    private func removeEmptyDuplicateDefaults() {
+        let own = persistence.allPantries().filter { !persistence.isFromSharedStore($0) && $0.name == "My Pantry" }
+        guard own.count > 1 else { return }
+        let empty = own.filter { $0.items.isEmpty && $0.stores.isEmpty }
+        let toRemove = empty.count == own.count ? Array(empty.dropFirst()) : empty
+        guard !toRemove.isEmpty else { return }
+        toRemove.forEach(persistence.viewContext.delete)
+        persistence.save()
     }
 
     func select(_ pantry: Pantry) {

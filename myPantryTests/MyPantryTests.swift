@@ -146,6 +146,19 @@ struct PantrySessionTests {
         #expect(session.activePantry.name == "My Pantry")
     }
 
+    @Test func dropsEmptyPlaceholderWhenSyncedPantryArrives() {
+        let persistence = PersistenceController(inMemory: true)
+        let defaults = UserDefaults(suiteName: UUID().uuidString)!
+        let session = PantrySession(persistence: persistence, defaults: defaults)
+        // The real pantry arrives from iCloud with items in it.
+        let synced = persistence.makePantry(named: "My Pantry")
+        PantryItem(context: persistence.viewContext, name: "Rice", pantry: synced)
+        persistence.save()
+        session.refresh()
+        #expect(session.pantries.count == 1)
+        #expect(session.activePantry == synced)
+    }
+
     @Test func orphanedItemsJoinDefaultPantry() {
         let persistence = PersistenceController(inMemory: true)
         PantryItem(context: persistence.viewContext, name: "Loose")

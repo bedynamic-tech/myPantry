@@ -13,6 +13,8 @@ final class StoreMonitor: NSObject {
     static let monitorName = "myPantryStores"
     /// iOS allows at most 20 monitored regions per app.
     static let maxStores = 20
+    /// Set while geofences are registered, so they get cleared after the last store is removed.
+    static let hadRegionsKey = "storeMonitorHadRegions"
 
     private(set) var authorization: CLAuthorizationStatus
     private let locationManager = CLLocationManager()
@@ -39,8 +41,12 @@ final class StoreMonitor: NSObject {
     }
 
     /// Starts listening for geofence events and syncs regions with the saved stores.
+    ///
+    /// Only geofences are used: iOS watches them in low-power hardware and wakes the app on arrival.
+    /// There is no continuous or background location tracking, and nothing runs with no stores set up.
     func start() async {
         if monitor == nil {
+            guard !reminderStores().isEmpty || UserDefaults.standard.bool(forKey: Self.hadRegionsKey) else { return }
             monitor = await CLMonitor(Self.monitorName)
         }
         await sync()
@@ -58,12 +64,15 @@ final class StoreMonitor: NSObject {
 
     /// Makes the monitored regions match the stores that have reminders turned on.
     func sync() async {
+        if monitor == nil {
+            // First store added this session: start monitoring now.
+            guard !reminderStores().isEmpty else { return }
+            await start()
+            return
+        }
         guard let monitor else { return }
-        let request = NSFetchRequest<GroceryStore>(entityName: "GroceryStore")
-        request.predicate = NSPredicate(format: "remindersEnabled == YES")
-        let stores = ((try? persistence.viewContext.fetch(request)) ?? [])
-            .filter { !$0.monitorID.isEmpty }
-            .prefix(Self.maxStores)
+        let stores = reminderStores()
+        UserDefaults.standard.set(!stores.isEmpty, forKey: Self.hadRegionsKey)
 
         let wanted = Dictionary(uniqueKeysWithValues: stores.map { ($0.monitorID, $0) })
         let existing = Set(await monitor.identifiers)
@@ -76,6 +85,15 @@ final class StoreMonitor: NSObject {
             // Re-adding replaces the old condition, which picks up moved pins or radius changes.
             await monitor.add(condition, identifier: id, assuming: existing.contains(id) ? .unknown : .unsatisfied)
         }
+    }
+
+    /// Stores with reminders on, up to the iOS limit.
+    private func reminderStores() -> ArraySlice<GroceryStore> {
+        let request = NSFetchRequest<GroceryStore>(entityName: "GroceryStore")
+        request.predicate = NSPredicate(format: "remindersEnabled == YES")
+        return ((try? persistence.viewContext.fetch(request)) ?? [])
+            .filter { !$0.monitorID.isEmpty }
+            .prefix(Self.maxStores)
     }
 
     private func handleArrival(monitorID: String) async {
