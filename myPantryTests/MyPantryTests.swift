@@ -300,6 +300,32 @@ struct SharingPurchaseTests {
 }
 
 @MainActor
+struct SettingsSyncTests {
+    @Test func syncsSettingsBothWays() {
+        let cloud = NSUbiquitousKeyValueStore()
+        let defaults = UserDefaults(suiteName: UUID().uuidString)!
+        let context = PersistenceController(inMemory: true).viewContext
+        for key in SettingsSync.syncedKeys { cloud.removeObject(forKey: key) }
+
+        // A setting already in iCloud is applied on a new device.
+        cloud.set("fraction", forKey: QuantityDisplay.storageKey)
+        let sync = SettingsSync(context: context, cloud: cloud, defaults: defaults)
+        #expect(defaults.string(forKey: QuantityDisplay.storageKey) == "fraction")
+
+        // Changing a setting here sends it to iCloud.
+        defaults.set(5, forKey: ExpirationReminder.daysBeforeKey)
+        #expect(cloud.object(forKey: ExpirationReminder.daysBeforeKey) as? Int == 5)
+
+        // A change from another device is applied here.
+        cloud.set("level", forKey: QuantityDisplay.storageKey)
+        NotificationCenter.default.post(name: NSUbiquitousKeyValueStore.didChangeExternallyNotification, object: cloud,
+                                        userInfo: [NSUbiquitousKeyValueStoreChangedKeysKey: [QuantityDisplay.storageKey]])
+        #expect(defaults.string(forKey: QuantityDisplay.storageKey) == "level")
+        _ = sync
+    }
+}
+
+@MainActor
 struct AppIconTests {
     @Test func loadsIconForShareSheets() throws {
         let icon = try #require(UIImage.appIcon)

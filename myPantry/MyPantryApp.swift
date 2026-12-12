@@ -9,6 +9,7 @@ struct MyPantryApp: App {
     @State private var storeMonitor: StoreMonitor
     @State private var premium = PremiumAccess()
     @State private var widgetWriter: WidgetSnapshotWriter
+    @State private var settingsSync: SettingsSync
 
     init() {
         let persistence = PersistenceController.shared
@@ -23,6 +24,7 @@ struct MyPantryApp: App {
         _session = State(initialValue: session)
         _storeMonitor = State(initialValue: StoreMonitor(persistence: persistence))
         _widgetWriter = State(initialValue: WidgetSnapshotWriter(session: session))
+        _settingsSync = State(initialValue: SettingsSync(context: persistence.viewContext))
         UNUserNotificationCenter.current().delegate = NotificationPresenter.shared
     }
 
