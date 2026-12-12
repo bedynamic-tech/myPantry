@@ -21,6 +21,12 @@ struct PantryListView: View {
     @State private var pantryName = ""
     private let lookup: any ProductLookup = OpenFoodFactsLookup()
 
+    /// Categories that have items in this pantry, plus the current filter so it can be seen.
+    private var filterCategories: [ItemCategory] {
+        let present = Set(session.activePantry.items.map(\.category))
+        return ItemCategory.allCases.filter { present.contains($0) || $0 == categoryFilter }
+    }
+
     var body: some View {
         NavigationStack(path: $path) {
             PantryItemsList(pantry: session.activePantry, searchText: searchText, showLowOnly: showLowOnly, category: categoryFilter, path: $path)
@@ -57,7 +63,7 @@ struct PantryListView: View {
                             Picker("Category", selection: $categoryFilter) {
                                 Label("All Categories", systemImage: "square.grid.2x2").tag(ItemCategory?.none)
                                 Section {
-                                    ForEach(ItemCategory.allCases) { category in
+                                    ForEach(filterCategories) { category in
                                         Label(category.label, systemImage: category.symbol).tag(Optional(category))
                                     }
                                 }
