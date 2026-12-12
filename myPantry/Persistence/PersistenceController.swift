@@ -149,6 +149,28 @@ final class PersistenceController: @unchecked Sendable {
     /// The empty "My Pantry" this device made before iCloud delivered the account's pantries.
     static let placeholderKey = "placeholderPantryURI"
 
+    // MARK: - Photo size
+
+    /// Photos saved by earlier versions were JPEGs, some full size. Converts any photo that isn't
+    /// HEIC yet, or is still large, the same way new photos are saved, keeping it only if it's smaller.
+    /// Photos already converted are skipped, so running this again is cheap.
+    func shrinkLargePhotos(over limit: Int = 250_000) {
+        let request = NSFetchRequest<PantryItem>(entityName: "PantryItem")
+        request.predicate = NSPredicate(format: "photoData != nil")
+        var changed = false
+        for item in (try? viewContext.fetch(request)) ?? [] {
+            guard let data = item.photoData, !Self.isHEIC(data) || data.count > limit,
+                  let small = UIImage(data: data)?.pantryPhotoData(), small.count < data.count else { continue }
+            item.photoData = small
+            changed = true
+        }
+        if changed { save() }
+    }
+
+    static func isHEIC(_ data: Data) -> Bool {
+        data.count > 12 && String(decoding: data[4..<12], as: UTF8.self).hasPrefix("ftyphei")
+    }
+
     // MARK: - Leftover share zones
 
     /// Sharing a pantry moves it, with its items and stores, into its own iCloud zone. If the share is

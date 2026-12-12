@@ -326,6 +326,46 @@ struct SettingsSyncTests {
 }
 
 @MainActor
+struct PhotoSizeTests {
+    @Test func photosAreStoredSmall() throws {
+        let format = UIGraphicsImageRendererFormat()
+        format.scale = 3
+        // A busy 3x photo, like a camera shot.
+        let photo = UIGraphicsImageRenderer(size: CGSize(width: 1000, height: 750), format: format).image { ctx in
+            for i in 0..<400 {
+                UIColor(hue: CGFloat(i % 37) / 37, saturation: 0.8, brightness: 0.9, alpha: 1).setFill()
+                ctx.fill(CGRect(x: (i * 53) % 1000, y: (i * 31) % 750, width: 90, height: 70))
+            }
+        }
+        let data = try #require(photo.pantryPhotoData())
+        let decoded = try #require(UIImage(data: data))
+        #expect(max(decoded.size.width * decoded.scale, decoded.size.height * decoded.scale) <= 1024)
+        #expect(data.count < 250_000)
+    }
+
+    @Test func shrinksExistingLargePhotos() throws {
+        let persistence = PersistenceController(inMemory: true)
+        let format = UIGraphicsImageRendererFormat()
+        format.scale = 1
+        let big = UIGraphicsImageRenderer(size: CGSize(width: 3000, height: 3000), format: format).image { ctx in
+            for i in 0..<2000 {
+                UIColor(white: CGFloat(i % 97) / 97, alpha: 1).setFill()
+                ctx.fill(CGRect(x: (i * 71) % 3000, y: (i * 43) % 3000, width: 40, height: 40))
+            }
+        }
+        let original = try #require(big.pngData())
+        let item = PantryItem(context: persistence.viewContext, name: "Rice", photoData: original)
+        persistence.save()
+        persistence.shrinkLargePhotos()
+        let stored = try #require(item.photoData)
+        #expect(PersistenceController.isHEIC(stored))
+        #expect(stored.count < original.count)
+        let decoded = try #require(UIImage(data: stored))
+        #expect(max(decoded.size.width, decoded.size.height) * decoded.scale <= 1024)
+    }
+}
+
+@MainActor
 struct AppIconTests {
     @Test func loadsIconForShareSheets() throws {
         let icon = try #require(UIImage.appIcon)

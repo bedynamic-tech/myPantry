@@ -1,5 +1,7 @@
 import SwiftUI
 import UIKit
+import UniformTypeIdentifiers
+import ImageIO
 
 /// Wraps the system camera to take a single photo.
 struct CameraPicker: UIViewControllerRepresentable {
@@ -37,14 +39,24 @@ struct CameraPicker: UIViewControllerRepresentable {
 }
 
 extension UIImage {
-    /// Shrinks the image so its longest side is at most `maxDimension`, then encodes it as JPEG.
-    func pantryJPEGData(maxDimension: CGFloat = 1024) -> Data? {
-        let longest = max(size.width, size.height)
-        let scale = min(1, maxDimension / longest)
-        let target = CGSize(width: size.width * scale, height: size.height * scale)
-        let resized = UIGraphicsImageRenderer(size: target).image { _ in
+    /// Item photos are saved as HEIC (JPEG if HEIC isn't available), at most 1024 pixels on the
+    /// longest side. That keeps them sharp on screen at a fraction of the size of a full photo.
+    func pantryPhotoData(maxPixels: CGFloat = 1024, quality: CGFloat = 0.75) -> Data? {
+        let longest = max(size.width * scale, size.height * scale)
+        let factor = min(1, maxPixels / longest)
+        let target = CGSize(width: (size.width * scale * factor).rounded(), height: (size.height * scale * factor).rounded())
+        let format = UIGraphicsImageRendererFormat()
+        format.scale = 1        // Pixels, not points: the screen's 3x scale would triple the size.
+        format.opaque = true
+        let resized = UIGraphicsImageRenderer(size: target, format: format).image { _ in
             draw(in: CGRect(origin: .zero, size: target))
         }
-        return resized.jpegData(compressionQuality: 0.8)
+        guard let cgImage = resized.cgImage else { return nil }
+        let data = NSMutableData()
+        if let destination = CGImageDestinationCreateWithData(data, UTType.heic.identifier as CFString, 1, nil) {
+            CGImageDestinationAddImage(destination, cgImage, [kCGImageDestinationLossyCompressionQuality: quality] as CFDictionary)
+            if CGImageDestinationFinalize(destination) { return data as Data }
+        }
+        return resized.jpegData(compressionQuality: quality)
     }
 }

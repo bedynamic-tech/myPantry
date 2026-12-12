@@ -228,7 +228,7 @@ struct ItemEditorView: View {
         }
         .photosPicker(isPresented: $showLibrary, selection: $photoItem, matching: .images)
         .sheet(isPresented: $showCamera) {
-            CameraPicker { image in photoData = image.pantryJPEGData() }
+            CameraPicker { image in photoData = image.pantryPhotoData() }
                 .ignoresSafeArea()
         }
         .sheet(isPresented: $showScanner) {
@@ -241,7 +241,7 @@ struct ItemEditorView: View {
             Task {
                 guard let data = try? await newItem?.loadTransferable(type: Data.self),
                       let image = UIImage(data: data) else { return }
-                photoData = image.pantryJPEGData()
+                photoData = image.pantryPhotoData()
             }
         }
         .task { await loadInitialState() }
@@ -360,7 +360,7 @@ struct ItemEditorView: View {
         guard photoData == nil, let url = product.imageURL,
               let data = await ImageDownloader.data(from: url),
               let image = UIImage(data: data) else { return }
-        photoData = image.pantryJPEGData()
+        photoData = image.pantryPhotoData()
     }
 
     /// New perishable items without a date get one chance to add it before saving.

@@ -16,6 +16,7 @@ struct MyPantryApp: App {
         let session = PantrySession(persistence: persistence)
         // Bring over anything saved by versions before iCloud sharing.
         LegacyImporter.importIfNeeded(into: persistence, pantry: session.activePantry)
+        persistence.shrinkLargePhotos()
         #if DEBUG
         if ProcessInfo.processInfo.arguments.contains("-seedSampleData") {
             SampleData.insert(into: session.activePantry, persistence: persistence)
