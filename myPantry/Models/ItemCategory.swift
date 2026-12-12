@@ -18,18 +18,18 @@ enum ItemCategory: String, CaseIterable, Identifiable, Codable, Sendable {
 
     var label: String {
         switch self {
-        case .spices: "Spices & Seasonings"
-        case .pastaAndNoodles: "Pasta & Noodles"
-        case .grainsAndRice: "Grains & Rice"
-        case .baking: "Baking"
-        case .cannedGoods: "Canned Goods"
-        case .condiments: "Condiments & Sauces"
-        case .snacks: "Snacks"
-        case .beverages: "Beverages"
-        case .produce: "Fruits & Vegetables"
-        case .dairy: "Dairy & Refrigerated"
-        case .bread: "Bread & Bakery"
-        case .other: "Other"
+        case .spices: String(localized: "Spices & Seasonings")
+        case .pastaAndNoodles: String(localized: "Pasta & Noodles")
+        case .grainsAndRice: String(localized: "Grains & Rice")
+        case .baking: String(localized: "Baking")
+        case .cannedGoods: String(localized: "Canned Goods")
+        case .condiments: String(localized: "Condiments & Sauces")
+        case .snacks: String(localized: "Snacks")
+        case .beverages: String(localized: "Beverages")
+        case .produce: String(localized: "Fruits & Vegetables")
+        case .dairy: String(localized: "Dairy & Refrigerated")
+        case .bread: String(localized: "Bread & Bakery")
+        case .other: String(localized: "Other")
         }
     }
 

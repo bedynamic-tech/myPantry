@@ -117,9 +117,7 @@ struct ItemEditorView: View {
                 Text(category.suggestsExpiration && !hasExpiration ? "Expiration (Recommended)" : "Expiration")
             } footer: {
                 if hasExpiration {
-                    Text(ExpirationReminder.daysBefore == 0
-                         ? "You'll get a reminder the day it expires."
-                         : "You'll get a reminder \(ExpirationReminder.describe(ExpirationReminder.daysBefore).lowercased()) it expires.")
+                    Text("Reminder: \(ExpirationReminder.describe(ExpirationReminder.daysBefore))")
                 } else if category.suggestsExpiration {
                     Text("\(category.label) items usually expire. Add a date and myPantry will remind you before it goes bad.")
                 }
@@ -202,7 +200,7 @@ struct ItemEditorView: View {
                         DatePicker("Best By", selection: $expiresAt, in: Date.now..., displayedComponents: .date)
                             .datePickerStyle(.graphical)
                     } footer: {
-                        Text("\(category.label) items usually expire. myPantry will remind you \(ExpirationReminder.describe(ExpirationReminder.daysBefore).lowercased()).")
+                        Text("\(category.label) items usually expire. Reminder: \(ExpirationReminder.describe(ExpirationReminder.daysBefore))")
                     }
                 }
                 .navigationTitle("Add a Best By Date?")
@@ -337,9 +335,9 @@ struct ItemEditorView: View {
     private var storeSummary: String {
         let names = chosenStores.map(\.name)
         switch names.count {
-        case 0: return "Any Store"
+        case 0: return String(localized: "Any Store")
         case 1: return names[0]
-        default: return "\(names.count) Stores"
+        default: return String(localized: "\(names.count) Stores")
         }
     }
 

@@ -1,0 +1,35 @@
+{
+  "activeLayerID" : "7DB65376-D507-4103-8299-C5FB1BE53ABF",
+  "colorSpace" : "sRGB",
+  "documentID" : "9D5C8348-F967-43EA-AC04-0BFDD2ECF08F",
+  "format" : "com.compositor.project",
+  "height" : 1920,
+  "layers" : [
+    {
+      "blendMode" : "Normal",
+      "id" : "7DB65376-D507-4103-8299-C5FB1BE53ABF",
+      "imageFile" : "7DB65376-D507-4103-8299-C5FB1BE53ABF.png",
+      "isGroup" : false,
+      "isVisible" : true,
+      "name" : "Layer 1",
+      "opacity" : 1,
+      "transform" : {
+        "flipX" : false,
+        "flipY" : false,
+        "origin" : [
+          0,
+          0
+        ],
+        "rotation" : 0,
+        "sampling" : "High quality",
+        "size" : [
+          886,
+          1920
+        ]
+      }
+    }
+  ],
+  "resolution" : 72,
+  "version" : 24,
+  "width" : 886
+}

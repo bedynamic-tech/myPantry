@@ -191,8 +191,8 @@ struct PantryListView: View {
 private enum PantryNameAlert: Identifiable {
     case new, rename
     var id: Self { self }
-    var title: String { self == .new ? "New Pantry" : "Rename Pantry" }
-    var confirmTitle: String { self == .new ? "Create" : "Save" }
+    var title: String { self == .new ? String(localized: "New Pantry") : String(localized: "Rename Pantry") }
+    var confirmTitle: String { self == .new ? String(localized: "Create") : String(localized: "Save") }
 }
 
 /// The items of one pantry, grouped by category.
@@ -451,8 +451,8 @@ struct AlreadyHaveItView: View {
                     .padding(.vertical, 4)
                 } footer: {
                     Text((item.isRunningLow
-                          ? "This is running low, so it's worth picking up."
-                          : "You don't need to buy this yet.")
+                          ? String(localized: "This is running low, so it's worth picking up.")
+                          : String(localized: "You don't need to buy this yet."))
                          + (item.expiration.label.map { " \($0)." } ?? ""))
                 }
 

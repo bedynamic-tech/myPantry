@@ -30,10 +30,10 @@ enum ExpirationStatus: Equatable {
     var label: String? {
         switch self {
         case .none, .fresh: nil
-        case .expired: "Expired"
-        case .soon(0): "Expires today"
-        case .soon(1): "Expires tomorrow"
-        case .soon(let days): "Expires in \(days) days"
+        case .expired: String(localized: "Expired")
+        case .soon(0): String(localized: "Expires today")
+        case .soon(1): String(localized: "Expires tomorrow")
+        case .soon(let days): String(localized: "Expires in \(days) days")
         }
     }
 }
@@ -50,11 +50,11 @@ enum ExpirationReminder {
 
     static func describe(_ days: Int) -> String {
         switch days {
-        case 0: "On the day"
-        case 1: "1 day before"
-        case 7: "1 week before"
-        case 14: "2 weeks before"
-        default: "\(days) days before"
+        case 0: String(localized: "On the day")
+        case 1: String(localized: "1 day before")
+        case 7: String(localized: "1 week before")
+        case 14: String(localized: "2 weeks before")
+        default: String(localized: "\(days) days before")
         }
     }
     static let hour = 9
@@ -81,8 +81,8 @@ enum ExpirationReminder {
         guard await StoreReminder.requestAuthorization() else { return }
 
         let content = UNMutableNotificationContent()
-        content.title = "\(item.name) expires soon"
-        content.body = "Best by \(expiresAt.formatted(date: .abbreviated, time: .omitted)). Use it up or add it to your list."
+        content.title = String(localized: "\(item.name) expires soon")
+        content.body = String(localized: "Best by \(expiresAt.formatted(date: .abbreviated, time: .omitted)). Use it up or add it to your list.")
         content.sound = .default
         let components = Calendar.current.dateComponents([.year, .month, .day, .hour, .minute], from: fireDate)
         let trigger = UNCalendarNotificationTrigger(dateMatching: components, repeats: false)

@@ -12,11 +12,11 @@ enum QuantityLevel: String, CaseIterable, Identifiable, Codable, Sendable {
 
     var label: String {
         switch self {
-        case .full: "Full"
-        case .threeQuarters: "3/4"
-        case .half: "1/2"
-        case .quarter: "1/4"
-        case .empty: "Empty"
+        case .full: String(localized: "Full")
+        case .threeQuarters: String(localized: "3/4")
+        case .half: String(localized: "1/2")
+        case .quarter: String(localized: "1/4")
+        case .empty: String(localized: "Empty")
         }
     }
 

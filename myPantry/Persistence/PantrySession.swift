@@ -6,6 +6,9 @@ import Observation
 @MainActor
 @Observable
 final class PantrySession {
+    /// Name of the pantry made on first launch, in the user's language.
+    nonisolated static var defaultPantryName: String { String(localized: "My Pantry") }
+
     static let activeKey = "activePantryURI"
 
     let persistence: PersistenceController
@@ -41,7 +44,7 @@ final class PantrySession {
     /// A new device makes an empty "My Pantry" before iCloud delivers the real one.
     /// Once the synced pantry arrives, drop the empty placeholder so there aren't two.
     private func removeEmptyDuplicateDefaults() {
-        let own = persistence.allPantries().filter { !persistence.isFromSharedStore($0) && $0.name == "My Pantry" }
+        let own = persistence.allPantries().filter { !persistence.isFromSharedStore($0) && $0.name == Self.defaultPantryName }
         guard own.count > 1 else { return }
         let empty = own.filter { $0.items.isEmpty && $0.stores.isEmpty }
         let toRemove = empty.count == own.count ? Array(empty.dropFirst()) : empty
@@ -58,7 +61,7 @@ final class PantrySession {
     @discardableResult
     func addPantry(named name: String) -> Pantry {
         let trimmed = name.trimmingCharacters(in: .whitespaces)
-        let pantry = persistence.makePantry(named: trimmed.isEmpty ? "New Pantry" : trimmed)
+        let pantry = persistence.makePantry(named: trimmed.isEmpty ? String(localized: "New Pantry") : trimmed)
         refresh()
         select(pantry)
         return pantry

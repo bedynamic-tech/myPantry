@@ -153,7 +153,7 @@ struct AddStoreView: View {
                 List(results, id: \.self) { item in
                     Button { save(item) } label: {
                         VStack(alignment: .leading, spacing: 2) {
-                            Text(item.name ?? "Unnamed").foregroundStyle(.primary)
+                            Text(item.name ?? String(localized: "Unnamed")).foregroundStyle(.primary)
                             Text(address(of: item)).font(.caption).foregroundStyle(.secondary)
                         }
                     }

@@ -9,13 +9,17 @@ enum StoreReminder {
     /// Notification text listing what to pick up, or nil when nothing is needed.
     static func content(storeName: String, itemNames: [String]) -> (title: String, body: String)? {
         guard !itemNames.isEmpty else { return nil }
-        let title = "At \(storeName)"
+        let title = String(localized: "At \(storeName)")
         let shown = itemNames.prefix(4)
-        var body = "You're low on " + ListFormatter.localizedString(byJoining: Array(shown))
+        let body: String
         if itemNames.count > shown.count {
-            body = "You're low on " + shown.joined(separator: ", ") + ", and \(itemNames.count - shown.count) more"
+            let list = shown.joined(separator: ", ")
+            let more = itemNames.count - shown.count
+            body = String(localized: "You're low on \(list), and \(more) more.")
+        } else {
+            body = String(localized: "You're low on \(ListFormatter.localizedString(byJoining: Array(shown))).")
         }
-        return (title, body + ".")
+        return (title, body)
     }
 
     static func send(storeName: String, itemNames: [String], identifier: String) async {

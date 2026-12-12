@@ -13,8 +13,8 @@ enum QuantityDisplay: String, CaseIterable, Identifiable {
 
     var label: String {
         switch self {
-        case .level: "Level"
-        case .fraction: "Fraction"
+        case .level: String(localized: "Level")
+        case .fraction: String(localized: "Fraction")
         }
     }
 }
@@ -162,11 +162,11 @@ struct SettingsView: View {
     private func participantSummary(_ share: CKShare) -> String {
         let others = share.participants.filter { $0 != share.currentUserParticipant }
         switch others.count {
-        case 0: return "Invite pending"
+        case 0: return String(localized: "Invite pending")
         case 1:
             let name = others[0].userIdentity.nameComponents.map { PersonNameComponentsFormatter.localizedString(from: $0, style: .short) }
-            return name ?? "1 person"
-        default: return "\(others.count) people"
+            return name ?? String(localized: "1 person")
+        default: return String(localized: "\(others.count) people")
         }
     }
 }

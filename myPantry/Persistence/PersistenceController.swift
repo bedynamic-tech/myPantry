@@ -112,7 +112,7 @@ final class PersistenceController: @unchecked Sendable {
     @discardableResult
     func ensureDefaultPantry() -> Pantry {
         let own = allPantries().filter { !isFromSharedStore($0) }
-        let pantry = own.first ?? makePantry(named: "My Pantry")
+        let pantry = own.first ?? makePantry(named: PantrySession.defaultPantryName)
 
         // Anything without a pantry (for example from an import) joins the default one.
         for entity in ["PantryItem", "GroceryStore"] {
