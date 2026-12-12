@@ -88,7 +88,20 @@ struct ItemEditorView: View {
             }
 
             Section {
-                QuantityPicker(selection: $quantity)
+                // Emptying one of several opens the next: one fewer on hand, back to Full.
+                QuantityPicker(selection: Binding(
+                    get: { quantity },
+                    set: { level in
+                        if level == .empty && count > 1 {
+                            withAnimation {
+                                count -= 1
+                                quantity = .full
+                            }
+                        } else {
+                            quantity = level
+                        }
+                    }
+                ))
                 Stepper(value: $count, in: 1...99) {
                     LabeledContent("On Hand", value: "\(count)")
                 }
@@ -98,7 +111,7 @@ struct ItemEditorView: View {
             } header: {
                 Text("How much is left?")
             } footer: {
-                Text("The level is for the one you're using. On Hand counts it plus any unopened spares. Usually Buy shows up in store reminders, like \"Creamer (2)\".")
+                Text("The level is for the one you're using. On Hand counts it plus any unopened spares. Setting it to Empty with spares on hand opens the next one. Usually Buy shows up in store reminders, like \"Creamer (2)\".")
             }
 
             Section {
