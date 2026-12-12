@@ -23,3 +23,6 @@ fastlane/report.xml
 fastlane/Preview.html
 fastlane/screenshots/**/*.png
 fastlane/test_output
+
+# Design source files (mockups, App Store art) stay local
+Design/

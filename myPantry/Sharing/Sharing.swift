@@ -181,11 +181,11 @@ struct SharingPaywall: View {
                 Text("Keep a pantry in sync with your partner, family or roommates, so everyone knows what's already at home.")
                     .multilineTextAlignment(.center)
                     .foregroundStyle(.secondary)
-                VStack(alignment: .leading, spacing: 10) {
-                    Label("Changes show up for everyone right away", systemImage: "arrow.triangle.2.circlepath")
-                    Label("People you invite join free", systemImage: "person.2")
-                    Label("Synced privately through iCloud", systemImage: "lock")
-                    Label("Cancel anytime", systemImage: "checkmark.seal")
+                // A grid keeps the text in one column whatever the icon widths are.
+                Grid(alignment: .leading, horizontalSpacing: 12, verticalSpacing: 10) {
+                    feature("People you invite join free")
+                    feature("Synced privately through iCloud")
+                    feature("Cancel anytime")
                 }
                 .padding(.top, 4)
                 #if DEBUG
@@ -205,6 +205,16 @@ struct SharingPaywall: View {
             if canShare { dismiss() }
         }
     }
+
+    private func feature(_ title: LocalizedStringKey) -> some View {
+        GridRow {
+            Image(systemName: "checkmark")
+                .fontWeight(.semibold)
+                .foregroundStyle(.tint)
+                .gridColumnAlignment(.center)
+            Text(title)
+        }
+    }
 }
 
 // MARK: - Subscription settings
@@ -212,8 +222,10 @@ struct SharingPaywall: View {
 /// Settings section to see the current plan, manage or cancel it, restore, and read the terms.
 struct SubscriptionSection: View {
     @Environment(PremiumAccess.self) private var premium
-    @State private var showManage = false
-    @State private var showPaywall = false
+    /// Owned by the screen, not this section: a sheet attached to a List section is torn down
+    /// whenever the list redraws, which closed the plans sheet right after it opened.
+    @Binding var showManage: Bool
+    @Binding var showPaywall: Bool
     @State private var isRestoring = false
 
     static let privacyURL = URL(string: "https://checkmypantry.app/privacy/")!
@@ -255,11 +267,6 @@ struct SubscriptionSection: View {
         } footer: {
             Text("Pantry Sharing lets you share a pantry. People you invite join free. Manage or cancel anytime in your Apple Account.")
         }
-        .manageSubscriptionsSheet(isPresented: $showManage)
-        .onChange(of: showManage) { _, showing in
-            if !showing { Task { await premium.refresh() } }
-        }
-        .sheet(isPresented: $showPaywall) { SharingPaywall() }
     }
 }
 

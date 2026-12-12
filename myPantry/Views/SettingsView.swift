@@ -30,6 +30,7 @@ struct SettingsView: View {
     @State private var showSharingManager = false
     @State private var confirmDelete = false
     @State private var showPaywall = false
+    @State private var showManageSubscription = false
 
     private var pantry: Pantry { session.activePantry }
     private var persistence: PersistenceController { session.persistence }
@@ -82,7 +83,7 @@ struct SettingsView: View {
                 }
 
                 if persistence.isCloudBacked {
-                    SubscriptionSection()
+                    SubscriptionSection(showManage: $showManageSubscription, showPaywall: $showPaywall)
                 }
 
                 Section {
@@ -110,6 +111,10 @@ struct SettingsView: View {
                 }
             }
             .sheet(isPresented: $showPaywall) { SharingPaywall() }
+            .manageSubscriptionsSheet(isPresented: $showManageSubscription)
+            .onChange(of: showManageSubscription) { _, showing in
+                if !showing { Task { await premium.refresh() } }
+            }
             .confirmationDialog("Delete \(pantry.name)?", isPresented: $confirmDelete, titleVisibility: .visible) {
                 Button("Delete Pantry", role: .destructive) {
                     session.delete(pantry)
