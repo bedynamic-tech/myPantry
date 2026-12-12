@@ -708,6 +708,58 @@
         }
       }
     },
+    "(nothing to pick up here right now)": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "(ahora no hay nada que comprar aquí)"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "(rien à acheter ici pour l’instant)"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "(hier gerade nichts zu kaufen)"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "(niente da prendere qui per ora)"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "(nada para comprar aqui agora)"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "（今この店舗で買うものはありません）"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "(지금 이 매장에서 살 것이 없습니다)"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "（目前这里无需购买）"
+          }
+        }
+      }
+    },
     "1 day before": {
       "localizations": {
         "es": {
@@ -7677,54 +7729,54 @@
         }
       }
     },
-    "Shows the reminder you would get at %@ right now.": {
+    "Shows the reminder you would get at a store right now, including only items set to that store or to any store.": {
       "localizations": {
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Muestra el aviso que recibirías ahora en %@."
+            "value": "Muestra el aviso que recibirías ahora en una tienda, solo con los artículos asignados a esa tienda o a cualquiera."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Affiche le rappel que vous recevriez maintenant à %@."
+            "value": "Affiche le rappel que vous recevriez maintenant dans un magasin, avec seulement les articles liés à ce magasin ou à n’importe lequel."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Zeigt die Erinnerung, die du jetzt bei %@ bekämest."
+            "value": "Zeigt die Erinnerung, die du jetzt in einem Laden bekämest, nur mit Artikeln für diesen oder jeden Laden."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Mostra il promemoria che riceveresti ora da %@."
+            "value": "Mostra il promemoria che riceveresti ora in un negozio, solo con gli articoli assegnati a quel negozio o a tutti."
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Mostra o lembrete que você receberia agora em %@."
+            "value": "Mostra o lembrete que você receberia agora em uma loja, só com os itens dessa loja ou de qualquer loja."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "今%@にいたら届く通知を表示します。"
+            "value": "今その店舗にいたら届く通知を表示します。その店舗またはすべての店舗に設定したアイテムだけが含まれます。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "지금 %@에 있으면 받을 알림을 보여 줍니다."
+            "value": "지금 매장에 있으면 받을 알림을 보여 줍니다. 해당 매장이나 모든 매장으로 설정한 항목만 포함됩니다."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "显示你现在到达%@时会收到的提醒。"
+            "value": "显示你现在到达某家商店时会收到的提醒，仅包含设为该商店或任意商店的物品。"
           }
         }
       }

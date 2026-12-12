@@ -42,11 +42,20 @@ struct StoresView: View {
 
                 if !stores.isEmpty {
                     Section {
-                        Button("Send Test Notification") { Task { await sendTest() } }
+                        if stores.count == 1, let store = stores.first {
+                            Button("Send Test Notification") { Task { await sendTest(at: store) } }
+                        } else {
+                            // Each store gets its own list, since items can be set to specific stores.
+                            Menu("Send Test Notification") {
+                                ForEach(stores) { store in
+                                    Button(store.name) { Task { await sendTest(at: store) } }
+                                }
+                            }
+                        }
                     } footer: {
                         Text(testSent
                              ? "Sent. If nothing appeared, check notification settings or mark an item as low first."
-                             : "Shows the reminder you would get at \(stores.first?.name ?? "a store") right now.")
+                             : "Shows the reminder you would get at a store right now, including only items set to that store or to any store.")
                     }
                 }
             }
@@ -94,12 +103,12 @@ struct StoresView: View {
         Task { await monitor.sync() }
     }
 
-    private func sendTest() async {
+    private func sendTest(at store: GroceryStore) async {
         await StoreReminder.requestAuthorization()
-        let names = PantryItem.itemsToBuy(in: pantry, at: stores.first).map(\.reminderName)
+        let names = PantryItem.itemsToBuy(in: pantry, at: store).map(\.reminderName)
         await StoreReminder.send(
-            storeName: stores.first?.name ?? "the store",
-            itemNames: names.isEmpty ? ["(nothing is low right now)"] : names,
+            storeName: store.name,
+            itemNames: names.isEmpty ? [String(localized: "(nothing to pick up here right now)")] : names,
             identifier: "test-reminder"
         )
         testSent = true
