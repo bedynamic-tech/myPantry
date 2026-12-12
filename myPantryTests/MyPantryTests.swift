@@ -4,6 +4,7 @@ import StoreKitTest
 import UIKit
 import Foundation
 import CoreData
+import CoreLocation
 import SwiftData
 @testable import myPantry
 
@@ -362,6 +363,25 @@ struct PhotoSizeTests {
         #expect(stored.count < original.count)
         let decoded = try #require(UIImage(data: stored))
         #expect(max(decoded.size.width, decoded.size.height) * decoded.scale <= 1024)
+    }
+}
+
+@MainActor
+struct StoreMonitorLaunchTests {
+    /// Launch and an incoming iCloud change both start monitoring at once. Creating two CLMonitors
+    /// with the same name crashed the app on its first launch.
+    @Test func concurrentStartAndSyncDoNotCrash() async {
+        let persistence = PersistenceController(inMemory: true)
+        let pantry = persistence.ensureDefaultPantry()
+        let store = GroceryStore(context: persistence.viewContext, name: "Market", address: "1 Main St",
+                                 coordinate: CLLocationCoordinate2D(latitude: 47.6, longitude: -122.3), pantry: pantry)
+        store.remindersEnabled = true
+        persistence.save()
+        let monitor = StoreMonitor(persistence: persistence)
+        async let a: Void = monitor.start()
+        async let b: Void = monitor.sync()
+        async let c: Void = monitor.sync()
+        _ = await (a, b, c)
     }
 }
 

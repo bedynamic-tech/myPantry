@@ -154,17 +154,26 @@ final class PersistenceController: @unchecked Sendable {
     /// Photos saved by earlier versions were JPEGs, some full size. Converts any photo that isn't
     /// HEIC yet, or is still large, the same way new photos are saved, keeping it only if it's smaller.
     /// Photos already converted are skipped, so running this again is cheap.
-    func shrinkLargePhotos(over limit: Int = 250_000) {
+    func shrinkLargePhotos(over limit: Int = 250_000, in context: NSManagedObjectContext? = nil) {
+        let context = context ?? viewContext
         let request = NSFetchRequest<PantryItem>(entityName: "PantryItem")
         request.predicate = NSPredicate(format: "photoData != nil")
         var changed = false
-        for item in (try? viewContext.fetch(request)) ?? [] {
+        for item in (try? context.fetch(request)) ?? [] {
             guard let data = item.photoData, !Self.isHEIC(data) || data.count > limit,
                   let small = UIImage(data: data)?.pantryPhotoData(), small.count < data.count else { continue }
             item.photoData = small
             changed = true
         }
-        if changed { save() }
+        if changed { try? context.save() }
+    }
+
+    /// Runs `shrinkLargePhotos` on a background context, so launch isn't held up by image encoding.
+    func shrinkLargePhotosInBackground() {
+        container.performBackgroundTask { context in
+            context.mergePolicy = NSMergePolicy.mergeByPropertyObjectTrump
+            self.shrinkLargePhotos(in: context)
+        }
     }
 
     static func isHEIC(_ data: Data) -> Bool {
@@ -177,21 +186,39 @@ final class PersistenceController: @unchecked Sendable {
     /// later stopped, the pantry stays in that zone, and the owner's other devices may never download
     /// it. This copies such pantries back into the regular zone, so every device on the account sees them.
     /// Returns the copies, keyed by the original pantry's object ID.
-    @discardableResult
-    func moveOutOfInactiveShareZones() -> [NSManagedObjectID: Pantry] {
+    ///
+    /// Looking up a record's zone waits for iCloud setup, which can take a while on a fresh install,
+    /// so the lookups run off the main thread. Doing them on launch froze the app until iOS ended it.
+    @MainActor
+    func moveOutOfInactiveShareZones() async -> [NSManagedObjectID: Pantry] {
         guard isCloudBacked, let privateStore else { return [:] }
-        let request = NSFetchRequest<Pantry>(entityName: "Pantry")
-        request.affectedStores = [privateStore]
+        nonisolated(unsafe) let store = privateStore   // Only read in the lookup.
+        let ids = await Task.detached { self.inactiveShareZonePantryIDs(in: store) }.value
         var moved: [NSManagedObjectID: Pantry] = [:]
-        for pantry in (try? viewContext.fetch(request)) ?? [] {
-            guard let zone = container.recordID(for: pantry.objectID)?.zoneID.zoneName,
-                  zone.hasPrefix("com.apple.coredata.cloudkit.share."),
-                  existingShare(for: pantry) == nil else { continue }
-            moved[pantry.objectID] = deepCopy(pantry, into: privateStore)
+        for id in ids {
+            guard let pantry = try? viewContext.existingObject(with: id) as? Pantry, !pantry.isDeleted else { continue }
+            moved[id] = deepCopy(pantry, into: privateStore)
             viewContext.delete(pantry)   // Its items and stores go with it (cascade).
         }
         if !moved.isEmpty { save() }
         return moved
+    }
+
+    private nonisolated func inactiveShareZonePantryIDs(in store: NSPersistentStore) -> [NSManagedObjectID] {
+        let context = container.newBackgroundContext()
+        var ids: [NSManagedObjectID] = []
+        context.performAndWait {
+            let request = NSFetchRequest<NSManagedObjectID>(entityName: "Pantry")
+            request.resultType = .managedObjectIDResultType
+            request.affectedStores = [store]
+            ids = (try? context.fetch(request)) ?? []
+        }
+        let inShareZones = ids.filter {
+            container.recordID(for: $0)?.zoneID.zoneName.hasPrefix("com.apple.coredata.cloudkit.share.") == true
+        }
+        guard !inShareZones.isEmpty else { return [] }
+        let shares = (try? container.fetchShares(matching: inShareZones)) ?? [:]
+        return inShareZones.filter { shares[$0] == nil }
     }
 
     private func deepCopy(_ pantry: Pantry, into store: NSPersistentStore) -> Pantry {

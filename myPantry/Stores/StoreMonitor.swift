@@ -19,6 +19,9 @@ final class StoreMonitor: NSObject {
     private(set) var authorization: CLAuthorizationStatus
     private let locationManager = CLLocationManager()
     @ObservationIgnored private var monitor: CLMonitor?
+    /// Creating a second CLMonitor with the same name crashes. Launch and an incoming iCloud change
+    /// can both get here at once, so every caller waits on this one creation task.
+    @ObservationIgnored private var monitorCreation: Task<CLMonitor, Never>?
     @ObservationIgnored private var eventsTask: Task<Void, Never>?
     @ObservationIgnored private let persistence: PersistenceController
 
@@ -47,7 +50,11 @@ final class StoreMonitor: NSObject {
     func start() async {
         if monitor == nil {
             guard !reminderStores().isEmpty || UserDefaults.standard.bool(forKey: Self.hadRegionsKey) else { return }
-            monitor = await CLMonitor(Self.monitorName)
+            if monitorCreation == nil {
+                monitorCreation = Task { await CLMonitor(Self.monitorName) }
+            }
+            let created = await monitorCreation!.value
+            if monitor == nil { monitor = created }
         }
         await sync()
         guard eventsTask == nil, let monitor else { return }

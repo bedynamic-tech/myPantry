@@ -16,6 +16,7 @@ final class PantrySession {
     private(set) var activePantry: Pantry
 
     @ObservationIgnored private var remoteChangeTask: Task<Void, Never>?
+    @ObservationIgnored private var cloudEventTask: Task<Void, Never>?
     @ObservationIgnored private let defaults: UserDefaults
 
     init(persistence: PersistenceController, defaults: UserDefaults = .standard) {
@@ -24,14 +25,13 @@ final class PantrySession {
         self.activePantry = persistence.ensureDefaultPantry(defaults: defaults)
         refresh()
         observeRemoteChanges()
+        observeCloudKitEvents()
     }
 
     var context: NSManagedObjectContext { persistence.viewContext }
 
     /// Reloads the pantry list, for example after iCloud brings in a shared pantry.
     func refresh() {
-        let moved = persistence.moveOutOfInactiveShareZones()
-        if let copy = moved[activePantry.objectID] { select(copy) }
         removeEmptyDuplicateDefaults()
         pantries = persistence.allPantries()
         if let uri = defaults.url(forKey: Self.activeKey),
@@ -103,6 +103,23 @@ final class PantrySession {
         refresh()
         if let shared = pantries.last(where: { persistence.isFromSharedStore($0) }) {
             select(shared)
+        }
+    }
+
+    /// After iCloud finishes setting up or bringing in changes, move any pantry left behind in a
+    /// stopped share's zone. Never on the launch path: the zone lookups wait for iCloud.
+    private func observeCloudKitEvents() {
+        cloudEventTask = Task { [weak self] in
+            for await note in NotificationCenter.default.notifications(named: NSPersistentCloudKitContainer.eventChangedNotification) {
+                guard let event = note.userInfo?[NSPersistentCloudKitContainer.eventNotificationUserInfoKey]
+                        as? NSPersistentCloudKitContainer.Event,
+                      event.endDate != nil, event.succeeded, event.type != .export,
+                      let self else { continue }
+                let moved = await self.persistence.moveOutOfInactiveShareZones()
+                guard !moved.isEmpty else { continue }
+                if let copy = moved[self.activePantry.objectID] { self.select(copy) }
+                self.refresh()
+            }
         }
     }
 
