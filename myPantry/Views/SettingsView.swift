@@ -76,7 +76,10 @@ struct SettingsView: View {
                     Button("Done") { dismiss() }
                 }
             }
-            .task(id: pantry.objectID) { share = persistence.existingShare(for: pantry) }
+            .task(id: pantry.objectID) {
+                share = persistence.existingShare(for: pantry)
+                if let existing = share { share = await persistence.addIconIfMissing(to: existing) }
+            }
             .sheet(isPresented: $showSharingManager, onDismiss: {
                 share = persistence.existingShare(for: pantry)
                 session.refresh()
@@ -122,7 +125,7 @@ struct SettingsView: View {
             } else if isOwner {
                 ShareLink(
                     item: PantryShareItem(objectID: pantry.objectID, name: pantry.name),
-                    preview: SharePreview(pantry.name, image: Image(systemName: "cabinet"))
+                    preview: SharePreview(pantry.name, image: UIImage.appIcon.map(Image.init(uiImage:)) ?? Image(systemName: "cabinet"))
                 ) {
                     Label("Share Pantry", systemImage: "person.2")
                 }

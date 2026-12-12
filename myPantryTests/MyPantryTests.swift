@@ -1,4 +1,5 @@
 import Testing
+import UIKit
 import Foundation
 import CoreData
 import SwiftData
@@ -304,6 +305,14 @@ struct CategoryMappingTests {
     @Test func specificBeatsGeneral() {
         #expect(OpenFoodFactsLookup.category(from: ["Orange Juice", "en:plant-based-foods-and-beverages", "en:beverages", "en:fruit-juices", "en:orange-juices"]) == .beverages)
         #expect(OpenFoodFactsLookup.category(from: ["Diced Tomatoes", "en:plant-based-foods", "en:canned-foods", "en:canned-tomatoes"]) == .cannedGoods)
+    }
+}
+
+@MainActor
+struct AppIconTests {
+    @Test func loadsIconForShareSheets() throws {
+        let icon = try #require(UIImage.appIcon)
+        #expect(icon.size.width >= 60)
     }
 }
 

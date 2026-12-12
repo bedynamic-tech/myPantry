@@ -126,3 +126,16 @@ final class PremiumAccess {
         }
     }
 }
+
+// MARK: - App icon for share sheets
+
+extension UIImage {
+    /// The app's Home Screen icon, read from the bundle's icon files.
+    static var appIcon: UIImage? {
+        guard let icons = Bundle.main.object(forInfoDictionaryKey: "CFBundleIcons") as? [String: Any],
+              let primary = icons["CFBundlePrimaryIcon"] as? [String: Any],
+              let files = primary["CFBundleIconFiles"] as? [String],
+              let name = files.last else { return nil }
+        return UIImage(named: name)
+    }
+}

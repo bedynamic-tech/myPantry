@@ -1,3 +1,4 @@
+import UIKit
 import Foundation
 import CoreData
 import CloudKit
@@ -158,7 +159,22 @@ final class PersistenceController: @unchecked Sendable {
     func makeShare(for pantry: Pantry) async throws -> CKShare {
         let (_, share, _) = try await container.share([pantry], to: nil)
         share[CKShare.SystemFieldKey.title] = pantry.name
+        // Shown in the invite and in the sharing screen.
+        share[CKShare.SystemFieldKey.thumbnailImageData] = UIImage.appIcon?.pngData()
+        if let privateStore {
+            return (try? await container.persistUpdatedShare(share, in: privateStore)) ?? share
+        }
         return share
+    }
+
+    /// Adds the app icon to shares made before it was included, so the sharing screen shows it.
+    @MainActor
+    func addIconIfMissing(to share: CKShare) async -> CKShare {
+        guard share[CKShare.SystemFieldKey.thumbnailImageData] == nil,
+              share.currentUserParticipant == share.owner,
+              let data = UIImage.appIcon?.pngData(), let privateStore else { return share }
+        share[CKShare.SystemFieldKey.thumbnailImageData] = data
+        return (try? await container.persistUpdatedShare(share, in: privateStore)) ?? share
     }
 
     /// Whether the current user can edit a shared pantry (owners always can).
