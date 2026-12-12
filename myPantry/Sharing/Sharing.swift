@@ -93,6 +93,10 @@ final class PremiumAccess {
     static let requiresPurchase = true
 
     private(set) var hasSharingPurchase = false
+    /// The plan the user is on, and when it renews or ends. Nil when not subscribed.
+    private(set) var activePlanID: String?
+    private(set) var renewalDate: Date?
+    private(set) var willAutoRenew = true
     private(set) var product: Product?
     @ObservationIgnored private var updatesTask: Task<Void, Never>?
 
@@ -119,15 +123,22 @@ final class PremiumAccess {
     }
 
     func refresh() async {
-        var owned = false
+        var active: StoreKit.Transaction?
         for await entitlement in Transaction.currentEntitlements {
             if case .verified(let transaction) = entitlement,
                Self.sharingProductIDs.contains(transaction.productID),
                transaction.revocationDate == nil {
-                owned = true
+                active = transaction
             }
         }
-        hasSharingPurchase = owned
+        hasSharingPurchase = active != nil
+        activePlanID = active?.productID
+        renewalDate = active?.expirationDate
+        willAutoRenew = true
+        if let active, let status = await active.subscriptionStatus,
+           case .verified(let info) = status.renewalInfo {
+            willAutoRenew = info.willAutoRenew
+        }
         if Self.requiresPurchase, product == nil {
             product = try? await Product.products(for: Self.sharingProductIDs).first
         }
@@ -185,12 +196,70 @@ struct SharingPaywall: View {
             .padding()
         }
         .storeButton(.visible, for: .restorePurchases)
+        .subscriptionStorePolicyDestination(url: SubscriptionSection.privacyURL, for: .privacyPolicy)
+        .subscriptionStorePolicyDestination(url: SubscriptionSection.termsURL, for: .termsOfService)
         .storeButton(.visible, for: .cancellation)
         .subscriptionStoreControlStyle(.prominentPicker)
         .onInAppPurchaseCompletion { _, _ in await premium.refresh() }
         .onChange(of: premium.canShare) { _, canShare in
             if canShare { dismiss() }
         }
+    }
+}
+
+// MARK: - Subscription settings
+
+/// Settings section to see the current plan, manage or cancel it, restore, and read the terms.
+struct SubscriptionSection: View {
+    @Environment(PremiumAccess.self) private var premium
+    @State private var showManage = false
+    @State private var showPaywall = false
+    @State private var isRestoring = false
+
+    static let privacyURL = URL(string: "https://checkmypantry.app/privacy/")!
+    static let termsURL = URL(string: "https://checkmypantry.app/terms/")!
+
+    var body: some View {
+        Section {
+            if let plan = premium.activePlanID {
+                LabeledContent("Plan", value: plan == PremiumAccess.yearlyProductID
+                               ? String(localized: "Pantry Sharing, Yearly")
+                               : String(localized: "Pantry Sharing, Monthly"))
+                if let date = premium.renewalDate {
+                    LabeledContent(premium.willAutoRenew ? "Renews" : "Ends",
+                                   value: date.formatted(date: .abbreviated, time: .omitted))
+                }
+                Button("Manage Subscription") { showManage = true }
+            } else {
+                LabeledContent("Plan", value: String(localized: "Free"))
+                Button("See Pantry Sharing Plans") { showPaywall = true }
+            }
+            Button {
+                Task {
+                    isRestoring = true
+                    await premium.restore()
+                    isRestoring = false
+                }
+            } label: {
+                LabeledContent {
+                    if isRestoring { ProgressView() }
+                } label: {
+                    Text("Restore Purchases")
+                }
+            }
+            .disabled(isRestoring)
+            Link("Privacy Policy", destination: Self.privacyURL)
+            Link("Terms of Use", destination: Self.termsURL)
+        } header: {
+            Text("Subscription")
+        } footer: {
+            Text("Pantry Sharing lets you share a pantry. People you invite join free. Manage or cancel anytime in your Apple Account.")
+        }
+        .manageSubscriptionsSheet(isPresented: $showManage)
+        .onChange(of: showManage) { _, showing in
+            if !showing { Task { await premium.refresh() } }
+        }
+        .sheet(isPresented: $showPaywall) { SharingPaywall() }
     }
 }
 

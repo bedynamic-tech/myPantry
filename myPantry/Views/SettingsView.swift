@@ -81,6 +81,10 @@ struct SettingsView: View {
                     Text("Get a notification about low items in \(pantry.name) when you arrive at a store you shop at.")
                 }
 
+                if persistence.isCloudBacked {
+                    SubscriptionSection()
+                }
+
                 Section {
                     LabeledContent("Version", value: Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "")
                 }

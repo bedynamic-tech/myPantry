@@ -278,6 +278,9 @@ struct SharingPurchaseTests {
         _ = try await product.purchase()
         await premium.refresh()
         #expect(premium.hasSharingPurchase)
+        #expect(premium.activePlanID == PremiumAccess.yearlyProductID)
+        #expect(premium.renewalDate != nil)
+        #expect(premium.willAutoRenew)
     }
 }
 
