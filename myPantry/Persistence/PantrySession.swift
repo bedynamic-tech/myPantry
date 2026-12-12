@@ -21,7 +21,7 @@ final class PantrySession {
     init(persistence: PersistenceController, defaults: UserDefaults = .standard) {
         self.persistence = persistence
         self.defaults = defaults
-        self.activePantry = persistence.ensureDefaultPantry()
+        self.activePantry = persistence.ensureDefaultPantry(defaults: defaults)
         refresh()
         observeRemoteChanges()
     }
@@ -30,27 +30,36 @@ final class PantrySession {
 
     /// Reloads the pantry list, for example after iCloud brings in a shared pantry.
     func refresh() {
+        let moved = persistence.moveOutOfInactiveShareZones()
+        if let copy = moved[activePantry.objectID] { select(copy) }
         removeEmptyDuplicateDefaults()
         pantries = persistence.allPantries()
         if let uri = defaults.url(forKey: Self.activeKey),
            let match = pantries.first(where: { $0.objectID.uriRepresentation() == uri }) {
             activePantry = match
         } else if !pantries.contains(activePantry) || activePantry.isDeleted {
-            activePantry = persistence.ensureDefaultPantry()
+            activePantry = persistence.ensureDefaultPantry(defaults: defaults)
             pantries = persistence.allPantries()
         }
     }
 
     /// A new device makes an empty "My Pantry" before iCloud delivers the real one.
-    /// Once the synced pantry arrives, drop the empty placeholder so there aren't two.
+    /// Once another pantry of the same name arrives, this device drops its own empty placeholder.
+    /// Only the device that made a placeholder removes it; otherwise two devices that each made one
+    /// would keep deleting the other's and recreating their own.
     private func removeEmptyDuplicateDefaults() {
+        guard let uri = defaults.url(forKey: PersistenceController.placeholderKey) else { return }
         let own = persistence.allPantries().filter { !persistence.isFromSharedStore($0) && $0.name == Self.defaultPantryName }
-        guard own.count > 1 else { return }
-        let empty = own.filter { $0.items.isEmpty && $0.stores.isEmpty }
-        let toRemove = empty.count == own.count ? Array(empty.dropFirst()) : empty
-        guard !toRemove.isEmpty else { return }
-        toRemove.forEach(persistence.viewContext.delete)
+        guard own.count > 1,
+              let placeholder = own.first(where: { $0.objectID.uriRepresentation() == uri }) else { return }
+        guard placeholder.items.isEmpty && placeholder.stores.isEmpty else {
+            // It has been used, so it's a real pantry now.
+            defaults.removeObject(forKey: PersistenceController.placeholderKey)
+            return
+        }
+        persistence.viewContext.delete(placeholder)
         persistence.save()
+        defaults.removeObject(forKey: PersistenceController.placeholderKey)
     }
 
     func select(_ pantry: Pantry) {

@@ -1,162 +1,210 @@
 {
-  "sourceLanguage": "en",
-  "strings": {
-    "NSCameraUsageDescription": {
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "myPantry usa la cámara para escanear códigos de barras y hacer fotos de tus artículos."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "myPantry utilise l’appareil photo pour scanner les codes-barres et photographier vos articles."
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "myPantry verwendet die Kamera, um Barcodes zu scannen und deine Artikel zu fotografieren."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "myPantry usa la fotocamera per scansionare i codici a barre e fotografare i tuoi articoli."
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "O myPantry usa a câmera para escanear códigos de barras e fotografar seus itens."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "myPantryはバーコードのスキャンとアイテムの撮影にカメラを使用します。"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "myPantry는 바코드를 스캔하고 항목 사진을 찍기 위해 카메라를 사용합니다."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "myPantry 使用相机扫描条形码并为你的物品拍照。"
+  "sourceLanguage" : "en",
+  "strings" : {
+    "CFBundleDisplayName" : {
+      "comment" : "Bundle display name",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "myPantry"
           }
         }
       }
     },
-    "NSLocationWhenInUseUsageDescription": {
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "myPantry usa tu ubicación para encontrar tiendas cercanas y avisarte de lo que se acaba al llegar."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "myPantry utilise votre position pour trouver des magasins proches et vous rappeler les articles bientôt épuisés à votre arrivée."
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "myPantry verwendet deinen Standort, um Läden in der Nähe zu finden und dich bei Ankunft an knappe Artikel zu erinnern."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "myPantry usa la tua posizione per trovare negozi vicini e ricordarti gli articoli in esaurimento quando arrivi."
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "O myPantry usa sua localização para encontrar lojas próximas e lembrar dos itens acabando quando você chega."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "myPantryは近くの店舗を探し、到着時に残りわずかのアイテムを知らせるために位置情報を使用します。"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "myPantry는 근처 매장을 찾고 도착 시 부족한 항목을 알려 주기 위해 위치를 사용합니다."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "myPantry 使用你的位置查找附近的商店，并在你到达时提醒即将用完的物品。"
+    "CFBundleName" : {
+      "comment" : "Bundle name",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "myPantry"
           }
         }
       }
     },
-    "NSLocationAlwaysAndWhenInUseUsageDescription": {
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "myPantry detecta cuándo llegas a una tienda guardada para recordarte lo que se acaba, incluso con la app cerrada."
+    "NSCameraUsageDescription" : {
+      "comment" : "Privacy - Camera Usage Description",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "myPantry verwendet die Kamera, um Barcodes zu scannen und deine Artikel zu fotografieren."
           }
         },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "myPantry détecte votre arrivée dans un magasin enregistré pour vous rappeler les articles bientôt épuisés, même app fermée."
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "myPantry uses the camera to scan barcodes and take photos of your items."
           }
         },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "myPantry erkennt, wenn du in einem gespeicherten Laden ankommst, und erinnert dich an knappe Artikel, auch wenn die App geschlossen ist."
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "myPantry usa la cámara para escanear códigos de barras y hacer fotos de tus artículos."
           }
         },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "myPantry rileva quando arrivi in un negozio salvato per ricordarti gli articoli in esaurimento, anche ad app chiusa."
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "myPantry utilise l’appareil photo pour scanner les codes-barres et photographier vos articles."
           }
         },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "O myPantry detecta quando você chega a uma loja salva para lembrar dos itens acabando, mesmo com o app fechado."
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "myPantry usa la fotocamera per scansionare i codici a barre e fotografare i tuoi articoli."
           }
         },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "myPantryは保存した店舗への到着を検知し、アプリを閉じていても残りわずかのアイテムをお知らせします。"
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "myPantryはバーコードのスキャンとアイテムの撮影にカメラを使用します。"
           }
         },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "myPantry는 저장된 매장에 도착하면 앱이 닫혀 있어도 부족한 항목을 알려 드립니다."
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "myPantry는 바코드를 스캔하고 항목 사진을 찍기 위해 카메라를 사용합니다."
           }
         },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "myPantry 会在你到达已保存的商店时提醒即将用完的物品，即使 App 已关闭。"
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "O myPantry usa a câmera para escanear códigos de barras e fotografar seus itens."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "myPantry 使用相机扫描条形码并为你的物品拍照。"
+          }
+        }
+      }
+    },
+    "NSLocationAlwaysAndWhenInUseUsageDescription" : {
+      "comment" : "Privacy - Location Always and When In Use Usage Description",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "myPantry erkennt, wenn du in einem gespeicherten Laden ankommst, und erinnert dich an knappe Artikel, auch wenn die App geschlossen ist."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "myPantry checks when you arrive at a saved store so it can remind you about items that are running low, even when the app is closed."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "myPantry detecta cuándo llegas a una tienda guardada para recordarte lo que se acaba, incluso con la app cerrada."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "myPantry détecte votre arrivée dans un magasin enregistré pour vous rappeler les articles bientôt épuisés, même app fermée."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "myPantry rileva quando arrivi in un negozio salvato per ricordarti gli articoli in esaurimento, anche ad app chiusa."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "myPantryは保存した店舗への到着を検知し、アプリを閉じていても残りわずかのアイテムをお知らせします。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "myPantry는 저장된 매장에 도착하면 앱이 닫혀 있어도 부족한 항목을 알려 드립니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "O myPantry detecta quando você chega a uma loja salva para lembrar dos itens acabando, mesmo com o app fechado."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "myPantry 会在你到达已保存的商店时提醒即将用完的物品，即使 App 已关闭。"
+          }
+        }
+      }
+    },
+    "NSLocationWhenInUseUsageDescription" : {
+      "comment" : "Privacy - Location When In Use Usage Description",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "myPantry verwendet deinen Standort, um Läden in der Nähe zu finden und dich bei Ankunft an knappe Artikel zu erinnern."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "myPantry uses your location to find nearby stores and remind you about low items when you arrive."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "myPantry usa tu ubicación para encontrar tiendas cercanas y avisarte de lo que se acaba al llegar."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "myPantry utilise votre position pour trouver des magasins proches et vous rappeler les articles bientôt épuisés à votre arrivée."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "myPantry usa la tua posizione per trovare negozi vicini e ricordarti gli articoli in esaurimento quando arrivi."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "myPantryは近くの店舗を探し、到着時に残りわずかのアイテムを知らせるために位置情報を使用します。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "myPantry는 근처 매장을 찾고 도착 시 부족한 항목을 알려 주기 위해 위치를 사용합니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "O myPantry usa sua localização para encontrar lojas próximas e lembrar dos itens acabando quando você chega."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "myPantry 使用你的位置查找附近的商店，并在你到达时提醒即将用完的物品。"
           }
         }
       }
     }
   },
-  "version": "1.0"
+  "version" : "1.0"
 }

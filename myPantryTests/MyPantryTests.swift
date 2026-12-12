@@ -161,6 +161,21 @@ struct PantrySessionTests {
         #expect(session.activePantry == synced)
     }
 
+    @Test func keepsAnotherDevicesEmptyPantry() {
+        // Another device's empty "My Pantry" syncs in. This device must not delete it, or the two
+        // devices keep deleting and recreating each other's placeholder.
+        let persistence = PersistenceController(inMemory: true)
+        let defaults = UserDefaults(suiteName: UUID().uuidString)!
+        let session = PantrySession(persistence: persistence, defaults: defaults)
+        PantryItem(context: persistence.viewContext, name: "Rice", pantry: session.activePantry)
+        persistence.save()
+        session.refresh()   // Ours is in use now, so it's no longer a placeholder.
+        let fromOtherDevice = persistence.makePantry(named: "My Pantry")
+        session.refresh()
+        #expect(session.pantries.count == 2)
+        #expect(session.pantries.contains(fromOtherDevice))
+    }
+
     @Test func orphanedItemsJoinDefaultPantry() {
         let persistence = PersistenceController(inMemory: true)
         PantryItem(context: persistence.viewContext, name: "Loose")

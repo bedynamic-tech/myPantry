@@ -110,9 +110,16 @@ final class PersistenceController: @unchecked Sendable {
 
     /// Makes sure there is at least one pantry of your own, and that no item or store is orphaned.
     @discardableResult
-    func ensureDefaultPantry() -> Pantry {
+    func ensureDefaultPantry(defaults: UserDefaults = .standard) -> Pantry {
         let own = allPantries().filter { !isFromSharedStore($0) }
-        let pantry = own.first ?? makePantry(named: PantrySession.defaultPantryName)
+        let pantry: Pantry
+        if let first = own.first {
+            pantry = first
+        } else {
+            pantry = makePantry(named: PantrySession.defaultPantryName)
+            // Remember it, so only this device ever removes it as a placeholder.
+            defaults.set(pantry.objectID.uriRepresentation(), forKey: Self.placeholderKey)
+        }
 
         // Anything without a pantry (for example from an import) joins the default one.
         for entity in ["PantryItem", "GroceryStore"] {
@@ -137,6 +144,57 @@ final class PersistenceController: @unchecked Sendable {
     func isFromSharedStore(_ object: NSManagedObject) -> Bool {
         guard let sharedStore else { return false }
         return object.objectID.persistentStore == sharedStore
+    }
+
+    /// The empty "My Pantry" this device made before iCloud delivered the account's pantries.
+    static let placeholderKey = "placeholderPantryURI"
+
+    // MARK: - Leftover share zones
+
+    /// Sharing a pantry moves it, with its items and stores, into its own iCloud zone. If the share is
+    /// later stopped, the pantry stays in that zone, and the owner's other devices may never download
+    /// it. This copies such pantries back into the regular zone, so every device on the account sees them.
+    /// Returns the copies, keyed by the original pantry's object ID.
+    @discardableResult
+    func moveOutOfInactiveShareZones() -> [NSManagedObjectID: Pantry] {
+        guard isCloudBacked, let privateStore else { return [:] }
+        let request = NSFetchRequest<Pantry>(entityName: "Pantry")
+        request.affectedStores = [privateStore]
+        var moved: [NSManagedObjectID: Pantry] = [:]
+        for pantry in (try? viewContext.fetch(request)) ?? [] {
+            guard let zone = container.recordID(for: pantry.objectID)?.zoneID.zoneName,
+                  zone.hasPrefix("com.apple.coredata.cloudkit.share."),
+                  existingShare(for: pantry) == nil else { continue }
+            moved[pantry.objectID] = deepCopy(pantry, into: privateStore)
+            viewContext.delete(pantry)   // Its items and stores go with it (cascade).
+        }
+        if !moved.isEmpty { save() }
+        return moved
+    }
+
+    private func deepCopy(_ pantry: Pantry, into store: NSPersistentStore) -> Pantry {
+        func copyAttributes(of source: NSManagedObject) -> NSManagedObject {
+            let copy = NSManagedObject(entity: source.entity, insertInto: viewContext)
+            viewContext.assign(copy, to: store)
+            for name in source.entity.attributesByName.keys {
+                copy.setValue(source.value(forKey: name), forKey: name)
+            }
+            return copy
+        }
+        let newPantry = copyAttributes(of: pantry) as! Pantry
+        var storeCopies: [NSManagedObjectID: NSManagedObject] = [:]
+        for groceryStore in pantry.stores {
+            let copy = copyAttributes(of: groceryStore)
+            copy.setValue(newPantry, forKey: "pantry")
+            storeCopies[groceryStore.objectID] = copy
+        }
+        for item in pantry.items {
+            let copy = copyAttributes(of: item)
+            copy.setValue(newPantry, forKey: "pantry")
+            let linked = (item.value(forKey: "stores") as? Set<NSManagedObject>) ?? []
+            copy.setValue(Set(linked.compactMap { storeCopies[$0.objectID] }), forKey: "stores")
+        }
+        return newPantry
     }
 
     // MARK: - Sharing
