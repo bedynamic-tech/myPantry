@@ -8,6 +8,7 @@ struct PantryListView: View {
     @State private var searchText = ""
     @State private var showLowOnly = false
     @State private var categoryFilter: ItemCategory?
+    @State private var path: [PantryItem] = []
     @State private var isScanning = false
     @State private var editorRoute: EditorRoute?
     @State private var scanResult: PantryItem?
@@ -21,8 +22,8 @@ struct PantryListView: View {
     private let lookup: any ProductLookup = OpenFoodFactsLookup()
 
     var body: some View {
-        NavigationStack {
-            PantryItemsList(pantry: session.activePantry, searchText: searchText, showLowOnly: showLowOnly, category: categoryFilter)
+        NavigationStack(path: $path) {
+            PantryItemsList(pantry: session.activePantry, searchText: searchText, showLowOnly: showLowOnly, category: categoryFilter, path: $path)
                 // Rebuild the list when switching pantries.
                 .id(session.activePantry.objectID)
                 .navigationTitle(session.activePantry.name)
@@ -193,10 +194,12 @@ private struct PantryItemsList: View {
     let searchText: String
     let showLowOnly: Bool
     let category: ItemCategory?
+    @Binding var path: [PantryItem]
     @Environment(\.managedObjectContext) private var context
     @FetchRequest private var items: FetchedResults<PantryItem>
 
-    init(pantry: Pantry, searchText: String, showLowOnly: Bool, category: ItemCategory?) {
+    init(pantry: Pantry, searchText: String, showLowOnly: Bool, category: ItemCategory?, path: Binding<[PantryItem]>) {
+        _path = path
         self.searchText = searchText
         self.showLowOnly = showLowOnly
         self.category = category
@@ -229,9 +232,12 @@ private struct PantryItemsList: View {
             ForEach(groupedCategories, id: \.self) { category in
                 Section(category.label) {
                     ForEach(items(in: category)) { item in
-                        NavigationLink(value: item) {
+                        // A button instead of a NavigationLink, so rows have no disclosure chevron.
+                        Button { path.append(item) } label: {
                             PantryItemRow(item: item)
+                                .contentShape(Rectangle())
                         }
+                        .foregroundStyle(.primary)
                         .swipeActions(edge: .leading, allowsFullSwipe: true) {
                             Button { item.setLevel(item.quantity.lower); save() } label: {
                                 Label("Used Some", systemImage: "minus.circle")
@@ -306,6 +312,7 @@ struct PantryItemRow: View {
                 .frame(width: 40, height: 40)
             // The name takes all the width the amount controls don't need.
             Text(item.name)
+                .foregroundStyle(isOut ? Color.red : Color.primary)
                 .lineLimit(2)
                 .truncationMode(.tail)
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -337,6 +344,9 @@ struct PantryItemRow: View {
         }
     }
 
+    /// Nothing left: shown in red.
+    private var isOut: Bool { item.quantity == .empty }
+
     @ViewBuilder
     private var amount: some View {
         switch display {
@@ -345,7 +355,7 @@ struct PantryItemRow: View {
         case .fraction:
             Text(item.quantity.label)
                 .font(.subheadline.monospacedDigit())
-                .foregroundStyle(item.isRunningLow ? Color.orange : Color.secondary)
+                .foregroundStyle(isOut ? Color.red : item.isRunningLow ? Color.orange : Color.secondary)
         }
     }
 }
@@ -405,7 +415,7 @@ struct QuantityGauge: View {
         Gauge(value: level.fraction) {
             EmptyView()
         }
-        .gaugeStyle(ThickRingGaugeStyle(tint: isLow ? .orange : .accentColor))
+        .gaugeStyle(ThickRingGaugeStyle(tint: level == .empty ? .red : isLow ? .orange : .accentColor))
         .frame(width: 26, height: 26)
         .accessibilityLabel("Quantity \(level.label)")
     }

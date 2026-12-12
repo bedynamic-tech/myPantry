@@ -23,7 +23,7 @@ struct ProductSearchView: View {
         NavigationStack(path: $path) {
             List {
                 Section {
-                    NavigationLink(value: Route.manual(name: trimmedQuery)) {
+                    Button { path.append(.manual(name: trimmedQuery)) } label: {
                         Label(trimmedQuery.isEmpty ? "Enter Item Manually" : "Add \"\(trimmedQuery)\" Manually",
                               systemImage: "square.and.pencil")
                     }
@@ -32,9 +32,11 @@ struct ProductSearchView: View {
                 if !results.isEmpty {
                     Section {
                         ForEach(results, id: \.barcode) { product in
-                            NavigationLink(value: Route.product(product)) {
+                            Button { path.append(.product(product)) } label: {
                                 ProductResultRow(product: product)
+                                    .contentShape(Rectangle())
                             }
+                            .foregroundStyle(.primary)
                         }
                     } header: {
                         Text("Products")

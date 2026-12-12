@@ -7,8 +7,9 @@ struct ThickRingGaugeStyle: GaugeStyle {
 
     func makeBody(configuration: Configuration) -> some View {
         ZStack {
+            // An empty ring gets a stronger track so it still reads clearly in its color.
             Circle()
-                .stroke(tint.opacity(0.25), lineWidth: lineWidth)
+                .stroke(tint.opacity(configuration.value == 0 ? 0.6 : 0.25), lineWidth: lineWidth)
             Circle()
                 .trim(from: 0, to: configuration.value)
                 .stroke(tint, style: StrokeStyle(lineWidth: lineWidth, lineCap: .round))
