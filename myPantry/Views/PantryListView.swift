@@ -32,6 +32,14 @@ struct PantryListView: View {
                     ItemEditorView(mode: .edit(item))
                 }
                 .searchable(text: $searchText, prompt: "Do I have...?")
+                .onOpenURL { url in
+                    // From the Running Low widget.
+                    if url == LowItemsSnapshot.deepLink {
+                        searchText = ""
+                        categoryFilter = nil
+                        showLowOnly = true
+                    }
+                }
                 .toolbar {
                     ToolbarItemGroup(placement: .topBarLeading) {
                         Button { showSettings = true } label: {
@@ -397,9 +405,7 @@ struct QuantityGauge: View {
         Gauge(value: level.fraction) {
             EmptyView()
         }
-        .gaugeStyle(.accessoryCircularCapacity)
-        .tint(isLow ? .orange : .accentColor)
-        .scaleEffect(0.45)
+        .gaugeStyle(ThickRingGaugeStyle(tint: isLow ? .orange : .accentColor))
         .frame(width: 26, height: 26)
         .accessibilityLabel("Quantity \(level.label)")
     }

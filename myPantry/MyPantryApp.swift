@@ -8,6 +8,7 @@ struct MyPantryApp: App {
     @State private var session: PantrySession
     @State private var storeMonitor: StoreMonitor
     @State private var premium = PremiumAccess()
+    @State private var widgetWriter: WidgetSnapshotWriter
 
     init() {
         let persistence = PersistenceController.shared
@@ -21,6 +22,7 @@ struct MyPantryApp: App {
         #endif
         _session = State(initialValue: session)
         _storeMonitor = State(initialValue: StoreMonitor(persistence: persistence))
+        _widgetWriter = State(initialValue: WidgetSnapshotWriter(session: session))
         UNUserNotificationCenter.current().delegate = NotificationPresenter.shared
     }
 
@@ -43,8 +45,12 @@ struct MyPantryApp: App {
                     }
                 }
                 .onReceive(NotificationCenter.default.publisher(for: .NSPersistentStoreRemoteChange)) { _ in
-                    Task { await storeMonitor.sync() }
+                    Task {
+                        await storeMonitor.sync()
+                        widgetWriter.write()
+                    }
                 }
+                .onChange(of: session.activePantry) { widgetWriter.write() }
         }
     }
 }
