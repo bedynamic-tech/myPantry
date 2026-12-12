@@ -2017,6 +2017,58 @@
         }
       }
     },
+    "Cancel anytime": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cancela cuando quieras"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Résiliable à tout moment"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jederzeit kündbar"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Disdici quando vuoi"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cancele quando quiser"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "いつでも解約可能"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "언제든지 해지 가능"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "可随时取消"
+          }
+        }
+      }
+    },
     "Canned Goods": {
       "localizations": {
         "es": {
@@ -2221,6 +2273,58 @@
           "stringUnit": {
             "state": "translated",
             "value": "更改剩余量"
+          }
+        }
+      }
+    },
+    "Changes show up for everyone right away": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Los cambios aparecen para todos al instante"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les modifications apparaissent aussitôt pour tous"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Änderungen sind sofort für alle sichtbar"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le modifiche appaiono subito a tutti"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "As alterações aparecem para todos na hora"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "変更はすぐに全員に反映されます"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "변경 사항이 모두에게 바로 표시됩니다"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "更改会立即同步给所有人"
           }
         }
       }
@@ -4297,6 +4401,58 @@
         }
       }
     },
+    "Keep a pantry in sync with your partner, family or roommates, so everyone knows what's already at home.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sincroniza una despensa con tu pareja, familia o compañeros de piso para que todos sepan qué hay en casa."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Synchronisez un garde-manger avec votre partenaire, votre famille ou vos colocataires pour que chacun sache ce qu’il y a déjà."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Halte einen Vorrat mit Partner, Familie oder Mitbewohnern synchron, damit alle wissen, was schon da ist."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sincronizza una dispensa con partner, famiglia o coinquilini, così tutti sanno cosa c’è già in casa."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sincronize uma despensa com seu parceiro, família ou colegas de casa para todos saberem o que já tem."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "パートナーや家族、ルームメイトとパントリーを同期して、家にあるものをみんなで把握できます。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "파트너, 가족, 룸메이트와 팬트리를 동기화해 집에 무엇이 있는지 모두 알 수 있습니다."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "与伴侣、家人或室友同步储藏室，让大家都知道家里已有什么。"
+          }
+        }
+      }
+    },
     "Level": {
       "localizations": {
         "es": {
@@ -5961,6 +6117,58 @@
         }
       }
     },
+    "People you invite join free": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tus invitados se unen gratis"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vos invités rejoignent gratuitement"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eingeladene machen kostenlos mit"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gli invitati partecipano gratis"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Convidados participam de graça"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "招待された人は無料で参加できます"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "초대받은 사람은 무료로 참여합니다"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "受邀者可免费加入"
+          }
+        }
+      }
+    },
     "Product details come from Open Food Facts, a free community database.": {
       "localizations": {
         "es": {
@@ -7521,6 +7729,58 @@
         }
       }
     },
+    "Share Your Pantry": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Comparte tu despensa"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Partagez votre garde-manger"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Teile deinen Vorrat"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Condividi la tua dispensa"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Compartilhe sua despensa"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "パントリーを共有"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "팬트리 공유하기"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "共享你的储藏室"
+          }
+        }
+      }
+    },
     "Share a pantry to keep it in sync with someone else, like a partner or roommate. Rename or switch pantries from the menu at the top of the list.": {
       "localizations": {
         "es": {
@@ -8145,6 +8405,58 @@
         }
       }
     },
+    "Synced privately through iCloud": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sincronización privada con iCloud"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Synchronisation privée via iCloud"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Privat über iCloud synchronisiert"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sincronizzazione privata tramite iCloud"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sincronização privada pelo iCloud"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iCloudで安全に同期"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iCloud를 통해 비공개로 동기화"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "通过 iCloud 私密同步"
+          }
+        }
+      }
+    },
     "Take Photo": {
       "localizations": {
         "es": {
@@ -8509,54 +8821,54 @@
         }
       }
     },
-    "Unlock Sharing": {
+    "Unlock for Testing (Debug Build)": {
       "localizations": {
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Desbloquear compartir"
+            "value": "Desbloquear para pruebas (debug)"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Débloquer le partage"
+            "value": "Débloquer pour les tests (debug)"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Teilen freischalten"
+            "value": "Zum Testen freischalten (Debug)"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sblocca condivisione"
+            "value": "Sblocca per test (debug)"
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Desbloquear compartilhamento"
+            "value": "Desbloquear para testes (debug)"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "共有をアンロック"
+            "value": "テスト用にアンロック（デバッグ）"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "공유 잠금 해제"
+            "value": "테스트용 잠금 해제(디버그)"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "解锁共享"
+            "value": "解锁以测试（调试版）"
           }
         }
       }

@@ -29,6 +29,7 @@ struct SettingsView: View {
     @State private var share: CKShare?
     @State private var showSharingManager = false
     @State private var confirmDelete = false
+    @State private var showPaywall = false
 
     private var pantry: Pantry { session.activePantry }
     private var persistence: PersistenceController { session.persistence }
@@ -104,6 +105,7 @@ struct SettingsView: View {
                         .ignoresSafeArea()
                 }
             }
+            .sheet(isPresented: $showPaywall) { SharingPaywall() }
             .confirmationDialog("Delete \(pantry.name)?", isPresented: $confirmDelete, titleVisibility: .visible) {
                 Button("Delete Pantry", role: .destructive) {
                     session.delete(pantry)
@@ -121,13 +123,8 @@ struct SettingsView: View {
             LabeledContent("Name", value: pantry.name)
             if !persistence.isCloudBacked {
                 EmptyView()
-            } else if !premium.canShare {
-                Button {
-                    Task { await premium.purchaseSharing() }
-                } label: {
-                    Label("Unlock Sharing", systemImage: "person.2")
-                }
             } else if let share {
+                // Managing an existing share never needs the purchase, so owners can always stop sharing.
                 Button {
                     showSharingManager = true
                 } label: {
@@ -137,11 +134,15 @@ struct SettingsView: View {
                         Label(isOwner ? "Manage Sharing" : "Shared With You", systemImage: "person.2.fill")
                     }
                 }
-            } else if isOwner {
+            } else if isOwner && premium.canShare {
                 ShareLink(
                     item: PantryShareItem(objectID: pantry.objectID, name: pantry.name),
                     preview: SharePreview(pantry.name, image: UIImage.appIcon.map(Image.init(uiImage:)) ?? Image(systemName: "cabinet"))
                 ) {
+                    Label("Share Pantry", systemImage: "person.2")
+                }
+            } else if isOwner {
+                Button { showPaywall = true } label: {
                     Label("Share Pantry", systemImage: "person.2")
                 }
             }

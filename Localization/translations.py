@@ -3,6 +3,17 @@
 LANGS = ["es", "fr", "de", "it", "pt-BR", "ja", "ko", "zh-Hans"]
 
 T = {
+"Share Your Pantry": ["Comparte tu despensa", "Partagez votre garde-manger", "Teile deinen Vorrat", "Condividi la tua dispensa", "Compartilhe sua despensa", "パントリーを共有", "팬트리 공유하기", "共享你的储藏室"],
+"Keep a pantry in sync with your partner, family or roommates, so everyone knows what's already at home.": ["Sincroniza una despensa con tu pareja, familia o compañeros de piso para que todos sepan qué hay en casa.", "Synchronisez un garde-manger avec votre partenaire, votre famille ou vos colocataires pour que chacun sache ce qu’il y a déjà.", "Halte einen Vorrat mit Partner, Familie oder Mitbewohnern synchron, damit alle wissen, was schon da ist.", "Sincronizza una dispensa con partner, famiglia o coinquilini, così tutti sanno cosa c’è già in casa.", "Sincronize uma despensa com seu parceiro, família ou colegas de casa para todos saberem o que já tem.", "パートナーや家族、ルームメイトとパントリーを同期して、家にあるものをみんなで把握できます。", "파트너, 가족, 룸메이트와 팬트리를 동기화해 집에 무엇이 있는지 모두 알 수 있습니다.", "与伴侣、家人或室友同步储藏室，让大家都知道家里已有什么。"],
+"Changes show up for everyone right away": ["Los cambios aparecen para todos al instante", "Les modifications apparaissent aussitôt pour tous", "Änderungen sind sofort für alle sichtbar", "Le modifiche appaiono subito a tutti", "As alterações aparecem para todos na hora", "変更はすぐに全員に反映されます", "변경 사항이 모두에게 바로 표시됩니다", "更改会立即同步给所有人"],
+"People you invite join free": ["Tus invitados se unen gratis", "Vos invités rejoignent gratuitement", "Eingeladene machen kostenlos mit", "Gli invitati partecipano gratis", "Convidados participam de graça", "招待された人は無料で参加できます", "초대받은 사람은 무료로 참여합니다", "受邀者可免费加入"],
+"Synced privately through iCloud": ["Sincronización privada con iCloud", "Synchronisation privée via iCloud", "Privat über iCloud synchronisiert", "Sincronizzazione privata tramite iCloud", "Sincronização privada pelo iCloud", "iCloudで安全に同期", "iCloud를 통해 비공개로 동기화", "通过 iCloud 私密同步"],
+"Cancel anytime": ["Cancela cuando quieras", "Résiliable à tout moment", "Jederzeit kündbar", "Disdici quando vuoi", "Cancele quando quiser", "いつでも解約可能", "언제든지 해지 가능", "可随时取消"],
+"One-time purchase, no subscription": ["Compra única, sin suscripción", "Achat unique, sans abonnement", "Einmaliger Kauf, kein Abo", "Acquisto singolo, nessun abbonamento", "Compra única, sem assinatura", "買い切り、サブスクリプションなし", "한 번 구매, 구독 없음", "一次性购买，无需订阅"],
+"Restore Purchase": ["Restaurar compra", "Restaurer l’achat", "Kauf wiederherstellen", "Ripristina acquisto", "Restaurar compra", "購入を復元", "구매 복원", "恢复购买"],
+"Unlock for Testing (Debug Build)": ["Desbloquear para pruebas (debug)", "Débloquer pour les tests (debug)", "Zum Testen freischalten (Debug)", "Sblocca per test (debug)", "Desbloquear para testes (debug)", "テスト用にアンロック（デバッグ）", "테스트용 잠금 해제(디버그)", "解锁以测试（调试版）"],
+"Sharing": ["Compartir", "Partage", "Teilen", "Condivisione", "Compartilhamento", "共有", "공유", "共享"],
+"Not Now": ["Ahora no", "Plus tard", "Nicht jetzt", "Non ora", "Agora não", "後で", "나중에", "以后再说"],
 "Scan Barcode": ["Escanear código", "Scanner le code-barres", "Barcode scannen", "Scansiona codice", "Escanear código", "バーコードをスキャン", "바코드 스캔", "扫描条形码"],
 "Cancel": ["Cancelar", "Annuler", "Abbrechen", "Annulla", "Cancelar", "キャンセル", "취소", "取消"],
 "Search": ["Buscar", "Rechercher", "Suchen", "Cerca", "Buscar", "検索", "검색", "搜索"],

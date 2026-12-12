@@ -18,7 +18,7 @@ It is easy to come home with a third jar of cumin or a fourth box of spaghetti b
 - **Store arrival reminders.** Save the stores you shop at (searched with Apple Maps). When you arrive at one, myPantry sends a notification listing items that are low or empty. It uses `CLMonitor` geofences, so it works with the app closed, but it needs location access set to "Always". Stores live under Settings. Each item can opt out with "Remind me at stores" or be limited to specific stores (default: any store), reminders are limited to one per store every 2 hours, and the Stores screen has a test button.
 - **Settings.** Choose whether list rows show a level gauge or the fraction left (3/4, 1/2, and so on).
 - **Multiple pantries.** The title at the top is the current pantry's name. Tap it to switch pantries, create a new one, or rename the current one.
-- **Shared pantries (iCloud).** Share a pantry from Settings with the standard iOS share sheet. Everyone in it edits the same items in real time through CloudKit, with no server of our own. Sharing is set up to sit behind an in-app purchase later (`PremiumAccess.requiresPurchase`, currently off).
+- **Shared pantries (iCloud).** Share a pantry from Settings with the standard iOS share sheet. Everyone in it edits the same items in real time through CloudKit, with no server of our own. Starting to share needs the Pantry Sharing subscription ($1.99/month or $9.99/year, `tech.mcclain.myPantry.sharing.monthly` / `.yearly`, one subscription group). Invitees join free, and managing an existing share stays free. `Products.storekit` is the local StoreKit configuration used when running from Xcode and in tests; debug builds also offer a local unlock on the paywall.
 - **Expiration dates.** Optional per item, and suggested for categories that tend to expire (dairy, bread, condiments, beverages, snacks, baking, canned goods). Items expiring within 7 days get a clock badge, and a reminder fires 2 days before.
 - **Widgets.** A Running Low widget for the Home Screen (small, medium, large) and Lock Screen (inline, circular, rectangular). The app writes a small snapshot to the App Group `group.tech.mcclain.myPantry` whenever the pantry changes and reloads the widgets; tapping one opens the app with the low filter on (`mypantry://low`).
 - **Search and filter.** The search field is phrased as "Do I have...?", and the exclamation point toolbar toggle shows only items that are running low.
@@ -76,6 +76,10 @@ myPantryTests/  Unit tests
 - While developing, Core Data creates the CloudKit schema in the Development environment as records are saved.
 - **Before shipping to the App Store or TestFlight users outside the team**, deploy the schema to Production in the [CloudKit Console](https://icloud.developer.apple.com/) (Schema, Deploy Schema Changes). Without that, sync and sharing fail in release builds.
 - `aps-environment` is `development` in the entitlements; Xcode switches it to production for distribution builds.
+
+## App Store Connect setup for sharing
+
+Create a subscription group (for example "Pantry Sharing") with two auto-renewable subscriptions: `tech.mcclain.myPantry.sharing.monthly` at $1.99/month and `tech.mcclain.myPantry.sharing.yearly` at $9.99/year. Add a privacy policy and terms of use link, which App Review requires for subscriptions.
 
 ## Ideas for later
 

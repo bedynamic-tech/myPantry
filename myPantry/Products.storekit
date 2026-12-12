@@ -1,0 +1,63 @@
+{
+  "identifier": "6B1F2C4E-8D3A-4F5B-9C21-7E4A1D2B3C51",
+  "nonRenewingSubscriptions": [],
+  "products": [],
+  "settings": {},
+  "subscriptionGroups": [
+    {
+      "id": "5A1C2E3F",
+      "localizations": [],
+      "name": "Pantry Sharing",
+      "subscriptions": [
+        {
+          "adHocOffers": [],
+          "codeOffers": [],
+          "displayPrice": "9.99",
+          "familyShareable": true,
+          "groupNumber": 1,
+          "internalID": "A1B2C3D4-0003-4000-8000-000000000003",
+          "introductoryOffer": null,
+          "localizations": [
+            {
+              "description": "Share a pantry with family or roommates and keep it in sync.",
+              "displayName": "Pantry Sharing",
+              "locale": "en_US"
+            }
+          ],
+          "productID": "tech.mcclain.myPantry.sharing.yearly",
+          "recurringSubscriptionPeriod": "P1Y",
+          "referenceName": "Pantry Sharing Yearly",
+          "subscriptionGroupID": "5A1C2E3F",
+          "type": "RecurringSubscription",
+          "winbackOffers": []
+        },
+        {
+          "adHocOffers": [],
+          "codeOffers": [],
+          "displayPrice": "1.99",
+          "familyShareable": true,
+          "groupNumber": 1,
+          "internalID": "A1B2C3D4-0002-4000-8000-000000000002",
+          "introductoryOffer": null,
+          "localizations": [
+            {
+              "description": "Share a pantry with family or roommates and keep it in sync.",
+              "displayName": "Pantry Sharing",
+              "locale": "en_US"
+            }
+          ],
+          "productID": "tech.mcclain.myPantry.sharing.monthly",
+          "recurringSubscriptionPeriod": "P1M",
+          "referenceName": "Pantry Sharing Monthly",
+          "subscriptionGroupID": "5A1C2E3F",
+          "type": "RecurringSubscription",
+          "winbackOffers": []
+        }
+      ]
+    }
+  ],
+  "version": {
+    "major": 2,
+    "minor": 0
+  }
+}

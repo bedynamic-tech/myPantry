@@ -23,6 +23,7 @@ targets:
         excludes:
           - Info.plist
           - myPantry.entitlements
+          - Products.storekit
       - Shared
     dependencies:
       - target: myPantryWidgets
@@ -64,6 +65,8 @@ targets:
     platform: iOS
     sources:
       - myPantryTests
+      - path: myPantry/Products.storekit
+        buildPhase: resources
     dependencies:
       - target: myPantry
     settings:
@@ -75,6 +78,8 @@ schemes:
     build:
       targets:
         myPantry: all
+    run:
+      storeKitConfiguration: myPantry/Products.storekit
     test:
       targets:
         - myPantryTests

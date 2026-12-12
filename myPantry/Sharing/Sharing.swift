@@ -84,14 +84,29 @@ struct CloudSharingView: UIViewControllerRepresentable {
 @MainActor
 @Observable
 final class PremiumAccess {
-    static let sharingProductID = "tech.mcclain.myPantry.sharing"
-    static let requiresPurchase = false
+    static let monthlyProductID = "tech.mcclain.myPantry.sharing.monthly"
+    static let yearlyProductID = "tech.mcclain.myPantry.sharing.yearly"
+    /// Both plans are in one subscription group, so either unlocks sharing.
+    static let sharingProductIDs = [yearlyProductID, monthlyProductID]
+    /// Sharing a pantry is a monthly subscription. People invited to a pantry join free.
+    /// An active subscription is needed to start sharing; existing shares keep working if it lapses.
+    static let requiresPurchase = true
 
     private(set) var hasSharingPurchase = false
     private(set) var product: Product?
     @ObservationIgnored private var updatesTask: Task<Void, Never>?
 
+    #if DEBUG
+    /// Development builds installed outside Xcode can't reach the App Store product,
+    /// so the paywall offers a local unlock for testing.
+    static let debugUnlockKey = "debugSharingUnlocked"
+    var debugUnlocked = UserDefaults.standard.bool(forKey: debugUnlockKey) {
+        didSet { UserDefaults.standard.set(debugUnlocked, forKey: Self.debugUnlockKey) }
+    }
+    var canShare: Bool { !Self.requiresPurchase || hasSharingPurchase || debugUnlocked }
+    #else
     var canShare: Bool { !Self.requiresPurchase || hasSharingPurchase }
+    #endif
 
     init() {
         updatesTask = Task { [weak self] in
@@ -107,15 +122,21 @@ final class PremiumAccess {
         var owned = false
         for await entitlement in Transaction.currentEntitlements {
             if case .verified(let transaction) = entitlement,
-               transaction.productID == Self.sharingProductID,
+               Self.sharingProductIDs.contains(transaction.productID),
                transaction.revocationDate == nil {
                 owned = true
             }
         }
         hasSharingPurchase = owned
         if Self.requiresPurchase, product == nil {
-            product = try? await Product.products(for: [Self.sharingProductID]).first
+            product = try? await Product.products(for: Self.sharingProductIDs).first
         }
+    }
+
+    /// Restores a purchase made on another device or before reinstalling.
+    func restore() async {
+        try? await AppStore.sync()
+        await refresh()
     }
 
     func purchaseSharing() async {
@@ -123,6 +144,52 @@ final class PremiumAccess {
         if case .success(.verified(let transaction)) = result {
             await transaction.finish()
             await refresh()
+        }
+    }
+}
+
+// MARK: - Paywall
+
+/// Shown when the owner taps Share Pantry before buying sharing.
+struct SharingPaywall: View {
+    @Environment(PremiumAccess.self) private var premium
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        // Apple's subscription screen: price, terms, Restore and the purchase button are built in.
+        SubscriptionStoreView(productIDs: PremiumAccess.sharingProductIDs) {
+            VStack(spacing: 14) {
+                if let icon = UIImage.appIcon {
+                    Image(uiImage: icon)
+                        .resizable()
+                        .frame(width: 72, height: 72)
+                        .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+                }
+                Text("Share Your Pantry")
+                    .font(.title2.bold())
+                Text("Keep a pantry in sync with your partner, family or roommates, so everyone knows what's already at home.")
+                    .multilineTextAlignment(.center)
+                    .foregroundStyle(.secondary)
+                VStack(alignment: .leading, spacing: 10) {
+                    Label("Changes show up for everyone right away", systemImage: "arrow.triangle.2.circlepath")
+                    Label("People you invite join free", systemImage: "person.2")
+                    Label("Synced privately through iCloud", systemImage: "lock")
+                    Label("Cancel anytime", systemImage: "checkmark.seal")
+                }
+                .padding(.top, 4)
+                #if DEBUG
+                Button("Unlock for Testing (Debug Build)") { premium.debugUnlocked = true }
+                    .font(.footnote)
+                #endif
+            }
+            .padding()
+        }
+        .storeButton(.visible, for: .restorePurchases)
+        .storeButton(.visible, for: .cancellation)
+        .subscriptionStoreControlStyle(.prominentPicker)
+        .onInAppPurchaseCompletion { _, _ in await premium.refresh() }
+        .onChange(of: premium.canShare) { _, canShare in
+            if canShare { dismiss() }
         }
     }
 }

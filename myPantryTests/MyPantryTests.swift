@@ -1,4 +1,6 @@
 import Testing
+import StoreKit
+import StoreKitTest
 import UIKit
 import Foundation
 import CoreData
@@ -248,6 +250,34 @@ struct CategoryMappingTests {
     @Test func specificBeatsGeneral() {
         #expect(OpenFoodFactsLookup.category(from: ["Orange Juice", "en:plant-based-foods-and-beverages", "en:beverages", "en:fruit-juices", "en:orange-juices"]) == .beverages)
         #expect(OpenFoodFactsLookup.category(from: ["Diced Tomatoes", "en:plant-based-foods", "en:canned-foods", "en:canned-tomatoes"]) == .cannedGoods)
+    }
+}
+
+@MainActor
+struct SharingPurchaseTests {
+    @Test func subscriptionUnlocksSharing() async throws {
+        let session = try SKTestSession(configurationFileNamed: "Products")
+        session.resetToDefaultState()
+        session.clearTransactions()
+        session.disableDialogs = true
+
+        let products = try await Product.products(for: PremiumAccess.sharingProductIDs)
+        let monthly = try #require(products.first { $0.id == PremiumAccess.monthlyProductID })
+        let yearly = try #require(products.first { $0.id == PremiumAccess.yearlyProductID })
+        #expect(monthly.type == .autoRenewable && yearly.type == .autoRenewable)
+        #expect(monthly.subscription?.subscriptionPeriod.unit == .month)
+        #expect(yearly.subscription?.subscriptionPeriod.unit == .year)
+        #expect(monthly.price == Decimal(string: "1.99"))
+        #expect(yearly.price == Decimal(string: "9.99"))
+        #expect(monthly.subscription?.subscriptionGroupID == yearly.subscription?.subscriptionGroupID)
+        let product = yearly
+
+        let premium = PremiumAccess()
+        await premium.refresh()
+        #expect(!premium.hasSharingPurchase)
+        _ = try await product.purchase()
+        await premium.refresh()
+        #expect(premium.hasSharingPurchase)
     }
 }
 
