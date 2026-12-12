@@ -63,7 +63,7 @@ final class PersistenceController: @unchecked Sendable {
         for description in failed {
             description.cloudKitContainerOptions = nil
             do {
-                try container.persistentStoreCoordinator.addPersistentStore(
+                _ = try container.persistentStoreCoordinator.addPersistentStore(
                     type: NSPersistentStore.StoreType(rawValue: description.type),
                     at: description.url!,
                     options: description.options
