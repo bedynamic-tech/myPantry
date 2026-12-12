@@ -29,6 +29,9 @@ struct ItemEditorView: View {
     @State private var barcode = ""
     @State private var notes = ""
     @State private var hasExpiration = false
+    @State private var showExpirationPrompt = false
+    /// Save once the Best By prompt has finished closing.
+    @State private var saveAfterPrompt = false
     @State private var expiresAt = Calendar.current.date(byAdding: .month, value: 1, to: .now) ?? .now
     @State private var photoData: Data?
     @State private var didLoad = false
@@ -103,8 +106,6 @@ struct ItemEditorView: View {
                 }
             } header: {
                 Text("How much is left?")
-            } footer: {
-                Text("The level is for the one you're using. On Hand counts it plus any unopened spares. Setting it to Empty with spares on hand opens the next one. Usually Buy shows up in store reminders, like \"Creamer (2)\".")
             }
 
             Section {
@@ -116,7 +117,9 @@ struct ItemEditorView: View {
                 Text(category.suggestsExpiration && !hasExpiration ? "Expiration (Recommended)" : "Expiration")
             } footer: {
                 if hasExpiration {
-                    Text("You'll get a reminder \(ExpirationReminder.daysBefore) days before it expires.")
+                    Text(ExpirationReminder.daysBefore == 0
+                         ? "You'll get a reminder the day it expires."
+                         : "You'll get a reminder \(ExpirationReminder.describe(ExpirationReminder.daysBefore).lowercased()) it expires.")
                 } else if category.suggestsExpiration {
                     Text("\(category.label) items usually expire. Add a date and myPantry will remind you before it goes bad.")
                 }
@@ -186,9 +189,41 @@ struct ItemEditorView: View {
                 }
             }
             ToolbarItem(placement: .confirmationAction) {
-                Button("Save", action: save)
+                Button("Save", action: saveTapped)
                     .disabled(name.trimmingCharacters(in: .whitespaces).isEmpty)
             }
+        }
+        .sheet(isPresented: $showExpirationPrompt, onDismiss: {
+            if saveAfterPrompt { save() }
+        }) {
+            NavigationStack {
+                Form {
+                    Section {
+                        DatePicker("Best By", selection: $expiresAt, in: Date.now..., displayedComponents: .date)
+                            .datePickerStyle(.graphical)
+                    } footer: {
+                        Text("\(category.label) items usually expire. myPantry will remind you \(ExpirationReminder.describe(ExpirationReminder.daysBefore).lowercased()).")
+                    }
+                }
+                .navigationTitle("Add a Best By Date?")
+                .navigationBarTitleDisplayMode(.inline)
+                .toolbar {
+                    ToolbarItem(placement: .cancellationAction) {
+                        Button("Skip") {
+                            saveAfterPrompt = true
+                            showExpirationPrompt = false
+                        }
+                    }
+                    ToolbarItem(placement: .confirmationAction) {
+                        Button("Add Date") {
+                            hasExpiration = true
+                            saveAfterPrompt = true
+                            showExpirationPrompt = false
+                        }
+                    }
+                }
+            }
+            .presentationDetents([.large])
         }
         .confirmationDialog("Remove \(name.isEmpty ? "this item" : name) from your pantry?", isPresented: $confirmDelete, titleVisibility: .visible) {
             Button("Remove Item", role: .destructive, action: deleteItem)
@@ -328,6 +363,15 @@ struct ItemEditorView: View {
               let data = await ImageDownloader.data(from: url),
               let image = UIImage(data: data) else { return }
         photoData = image.pantryJPEGData()
+    }
+
+    /// New perishable items without a date get one chance to add it before saving.
+    private func saveTapped() {
+        if isNew && category.suggestsExpiration && !hasExpiration {
+            showExpirationPrompt = true
+        } else {
+            save()
+        }
     }
 
     private func save() {

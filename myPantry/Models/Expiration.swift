@@ -1,4 +1,5 @@
 import Foundation
+import CoreData
 import UserNotifications
 
 /// Where an item stands relative to its expiration date.
@@ -8,8 +9,8 @@ enum ExpirationStatus: Equatable {
     case soon(days: Int)
     case expired
 
-    /// Items within this many days count as expiring soon.
-    static let soonWindow = 7
+    /// Items within this many days count as expiring soon: a week, or longer if the reminder is set earlier.
+    static var soonWindow: Int { max(7, ExpirationReminder.daysBefore) }
 
     init(expiresAt: Date?, now: Date = .now, calendar: Calendar = .current) {
         guard let expiresAt else { self = .none; return }
@@ -37,9 +38,25 @@ enum ExpirationStatus: Equatable {
     }
 }
 
-/// Local notifications before an item expires: two days before, at 9 AM.
+/// Local notifications before an item expires, at 9 AM. How many days ahead is a setting.
 enum ExpirationReminder {
-    static let daysBefore = 2
+    static let daysBeforeKey = "expirationReminderDays"
+    static let defaultDaysBefore = 2
+    static let dayChoices = [0, 1, 2, 3, 5, 7, 14]
+
+    static var daysBefore: Int {
+        UserDefaults.standard.object(forKey: daysBeforeKey) as? Int ?? defaultDaysBefore
+    }
+
+    static func describe(_ days: Int) -> String {
+        switch days {
+        case 0: "On the day"
+        case 1: "1 day before"
+        case 7: "1 week before"
+        case 14: "2 weeks before"
+        default: "\(days) days before"
+        }
+    }
     static let hour = 9
 
     static func identifier(for item: PantryItem) -> String {
@@ -47,7 +64,7 @@ enum ExpirationReminder {
     }
 
     /// When the reminder should fire, or nil if that moment has already passed.
-    static func fireDate(for expiresAt: Date, now: Date = .now, calendar: Calendar = .current) -> Date? {
+    static func fireDate(for expiresAt: Date, daysBefore: Int = daysBefore, now: Date = .now, calendar: Calendar = .current) -> Date? {
         guard let day = calendar.date(byAdding: .day, value: -daysBefore, to: calendar.startOfDay(for: expiresAt)),
               let date = calendar.date(bySettingHour: hour, minute: 0, second: 0, of: day),
               date > now else { return nil }
@@ -70,6 +87,16 @@ enum ExpirationReminder {
         let components = Calendar.current.dateComponents([.year, .month, .day, .hour, .minute], from: fireDate)
         let trigger = UNCalendarNotificationTrigger(dateMatching: components, repeats: false)
         try? await center.add(UNNotificationRequest(identifier: id, content: content, trigger: trigger))
+    }
+
+    /// Reschedules every dated item, after the reminder setting changes.
+    @MainActor
+    static func rescheduleAll(in context: NSManagedObjectContext) async {
+        let request = NSFetchRequest<PantryItem>(entityName: "PantryItem")
+        request.predicate = NSPredicate(format: "expiresAt != nil")
+        for item in (try? context.fetch(request)) ?? [] {
+            await update(for: item)
+        }
     }
 
     static func cancel(for item: PantryItem) {

@@ -24,6 +24,8 @@ struct SettingsView: View {
     @Environment(PantrySession.self) private var session
     @Environment(PremiumAccess.self) private var premium
     @AppStorage(QuantityDisplay.storageKey) private var display: QuantityDisplay = .level
+    @AppStorage(ExpirationReminder.daysBeforeKey) private var expiryDays = ExpirationReminder.defaultDaysBefore
+    @Environment(\.managedObjectContext) private var context
     @State private var share: CKShare?
     @State private var showSharingManager = false
     @State private var confirmDelete = false
@@ -47,6 +49,19 @@ struct SettingsView: View {
                     Text(display == .level
                          ? "Each item shows a small gauge of how full it is."
                          : "Each item shows how much is left, such as 3/4.")
+                }
+
+                Section {
+                    Picker("Remind Me", selection: $expiryDays) {
+                        ForEach(ExpirationReminder.dayChoices, id: \.self) { Text(ExpirationReminder.describe($0)).tag($0) }
+                    }
+                    .onChange(of: expiryDays) {
+                        Task { await ExpirationReminder.rescheduleAll(in: context) }
+                    }
+                } header: {
+                    Text("Expiration Reminders")
+                } footer: {
+                    Text("When to get a reminder about items with a Best By date. Reminders arrive at 9 AM.")
                 }
 
                 Section {

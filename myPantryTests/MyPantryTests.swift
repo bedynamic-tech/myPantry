@@ -219,11 +219,11 @@ struct ExpirationTests {
     @Test func reminderTwoDaysBeforeAtNine() throws {
         let now = Date(timeIntervalSince1970: 1_800_000_000)
         let expires = now.addingTimeInterval(86_400 * 10)
-        let fire = try #require(ExpirationReminder.fireDate(for: expires, now: now, calendar: calendar))
+        let fire = try #require(ExpirationReminder.fireDate(for: expires, daysBefore: 2, now: now, calendar: calendar))
         #expect(calendar.component(.hour, from: fire) == 9)
         let days = calendar.dateComponents([.day], from: calendar.startOfDay(for: fire), to: calendar.startOfDay(for: expires)).day
         #expect(days == 2)
-        #expect(ExpirationReminder.fireDate(for: now, now: now, calendar: calendar) == nil)
+        #expect(ExpirationReminder.fireDate(for: now, daysBefore: 2, now: now, calendar: calendar) == nil)
     }
 
     @Test func categoriesSortAlphabeticallyWithOtherLast() {
