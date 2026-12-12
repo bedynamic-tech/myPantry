@@ -24,7 +24,7 @@
               "locale": "en_US"
             }
           ],
-          "productID": "tech.mcclain.myPantry.sharing.yearly",
+          "productID": "MPPlusYearly",
           "recurringSubscriptionPeriod": "P1Y",
           "referenceName": "Pantry Sharing Yearly",
           "subscriptionGroupID": "5A1C2E3F",
@@ -46,7 +46,7 @@
               "locale": "en_US"
             }
           ],
-          "productID": "tech.mcclain.myPantry.sharing.monthly",
+          "productID": "MPPlusMonthly",
           "recurringSubscriptionPeriod": "P1M",
           "referenceName": "Pantry Sharing Monthly",
           "subscriptionGroupID": "5A1C2E3F",

@@ -84,8 +84,8 @@ struct CloudSharingView: UIViewControllerRepresentable {
 @MainActor
 @Observable
 final class PremiumAccess {
-    static let monthlyProductID = "tech.mcclain.myPantry.sharing.monthly"
-    static let yearlyProductID = "tech.mcclain.myPantry.sharing.yearly"
+    static let monthlyProductID = "MPPlusMonthly"
+    static let yearlyProductID = "MPPlusYearly"
     /// Both plans are in one subscription group, so either unlocks sharing.
     static let sharingProductIDs = [yearlyProductID, monthlyProductID]
     /// Sharing a pantry is a monthly subscription. People invited to a pantry join free.
