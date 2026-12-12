@@ -20,7 +20,6 @@ It is easy to come home with a third jar of cumin or a fourth box of spaghetti b
 - **Multiple pantries.** The title at the top is the current pantry's name. Tap it to switch pantries, create a new one, or rename the current one.
 - **Shared pantries (iCloud).** Share a pantry from Settings with the standard iOS share sheet. Everyone in it edits the same items in real time through CloudKit, with no server of our own. Sharing is set up to sit behind an in-app purchase later (`PremiumAccess.requiresPurchase`, currently off).
 - **Expiration dates.** Optional per item, and suggested for categories that tend to expire (dairy, bread, condiments, beverages, snacks, baking, canned goods). Items expiring within 7 days get a clock badge, and a reminder fires 2 days before.
-- **Nutrition facts.** Scan a Nutrition Facts label with Apple's document camera (or pick a photo). Vision reads the text, myPantry fills in serving size, calories, fat, sodium, carbs, fiber, sugars and protein, and you review the numbers before saving.
 - **Widgets.** A Running Low widget for the Home Screen (small, medium, large) and Lock Screen (inline, circular, rectangular). The app writes a small snapshot to the App Group `group.tech.mcclain.myPantry` whenever the pantry changes and reloads the widgets; tapping one opens the app with the low filter on (`mypantry://low`).
 - **Search and filter.** The search field is phrased as "Do I have...?", and the exclamation point toolbar toggle shows only items that are running low.
 

@@ -44,8 +44,6 @@ final class PantryItem: NSManagedObject {
     @NSManaged var photoData: Data?
     /// Optional "best by" date.
     @NSManaged var expiresAt: Date?
-    /// Nutrition facts as JSON (see `NutritionFacts`).
-    @NSManaged var nutritionJSON: String?
     @NSManaged var createdAt: Date?
     @NSManaged var updatedAt: Date?
     @NSManaged var pantry: Pantry?
@@ -130,19 +128,6 @@ final class PantryItem: NSManagedObject {
 
     var expiration: ExpirationStatus { ExpirationStatus(expiresAt: expiresAt) }
 
-    var nutrition: NutritionFacts? {
-        get {
-            guard let data = nutritionJSON?.data(using: .utf8) else { return nil }
-            return try? JSONDecoder().decode(NutritionFacts.self, from: data)
-        }
-        set {
-            guard let newValue, !newValue.isEmpty, let data = try? JSONEncoder().encode(newValue) else {
-                nutritionJSON = nil
-                return
-            }
-            nutritionJSON = String(decoding: data, as: UTF8.self)
-        }
-    }
 }
 
 extension PantryItem {
